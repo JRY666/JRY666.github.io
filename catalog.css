@@ -3,7 +3,7 @@
 .catalog-nav{padding:28px 0;font-weight:600}.catalog-nav button{color:var(--accent)}
 .catalog{padding:55px 0}.subpage .catalog{padding-top:12px}
 .catalog-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;margin-top:10px}
-.views{margin-bottom:18px;gap:24px;font-weight:700}.views a{padding-bottom:6px;color:var(--muted)}
+.views{flex-wrap:wrap;margin-bottom:18px;gap:24px;font-weight:700}.views a{padding-bottom:6px;color:var(--muted)}
 .views [aria-current],.views a:hover{color:var(--accent);box-shadow:0 3px var(--accent)}
 #filters,.cloud,.labels{display:flex;gap:8px;flex-wrap:wrap}
 #filters{margin:16px 0 8px}.labels a{margin-left:auto;color:var(--accent)}

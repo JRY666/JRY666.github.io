@@ -7,12 +7,12 @@ const posts=all('.entry').map(node=>{
  const tags=tagsOf(node),topic=node.dataset.topic;
  return {node,tags,topic,solution:!!node.dataset.id||topic==='题解',body:node.querySelector('.body-text').textContent.replace(/\s+/g,' '),text:node.textContent.toLowerCase(),month:node.dataset.month};
 });
-const visible=posts.filter(p=>view!=='solutions'||p.solution);
+const visible=posts.filter(p=>view==='templates'?p.topic==='算法模板'||p.tags.includes('算法模板'):view!=='solutions'||p.solution);
 const tags=[...new Set(visible.flatMap(p=>[p.topic,...p.tags]))];
 const params=new URLSearchParams(location.search);
 let selected=new Set(params.getAll('tag').filter(t=>tags.includes(t)));
 query.value=params.get('q')||'';
-$('.views').children[['home','solutions','archives'].indexOf(view)].setAttribute('aria-current','page');
+$('.views').children[['home','solutions','archives','templates'].indexOf(view)].setAttribute('aria-current','page');
 $('.numbers-card').innerHTML=[['文章',posts.length],['题解',posts.filter(p=>p.solution).length],['标签',new Set(posts.flatMap(p=>p.tags)).size]].map(([s,n])=>'<div><b>'+n+'</b>'+s+'</div>').join('');
 function chip(tag,root){
  const btn=document.createElement('button');btn.textContent=tag;
