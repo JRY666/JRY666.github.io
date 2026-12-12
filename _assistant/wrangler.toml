@@ -1,0 +1,12 @@
+name = "jry-blog-chat"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+workers_dev = true
+[vars]
+BLOG = "https://jry666.github.io"
+OWNER_ID = "266449517"
+MODEL = "gpt-4.1-mini"
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "3121"
+simple = { limit = 5, period = 60 }

@@ -59,3 +59,4 @@ html.still,html.still *{animation:none!important;transition:none!important;scrol
 html.dark .hero .tiles b{color:#15385a}
 html.dark .hero nav>a:first-child{color:var(--accent)}
 .preferences form button:first-child{font-weight:600}
+body:has(.hero.clean) #blog-assistant{display:none}
