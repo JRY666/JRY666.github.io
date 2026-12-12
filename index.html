@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#89d9ff">
+<title>JRY666 · 蔚蓝手记</title>
+<link rel="icon" href="plane.svg">
+<link rel="stylesheet" href="style.css">
+<body>
+<section class="hero" id="home">
+<header>
+<a class="brand" href="#home"><img src="plane.svg" width="46" alt="">蔚蓝手记</a>
+<nav><a href="#home">首页</a><a href="#posts">文章</a><button data-open="about">关于</button></nav>
+<button class="glass round" id="search" aria-label="搜索文章" title="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+</header>
+<div class="intro">
+<div class="kicker"><i></i> KIVOTOS &nbsp; / &nbsp; PERSONAL BLOG</div>
+<h1>JRY<span>666</span><svg viewBox="0 0 168 65" aria-hidden="true"><ellipse cx="84" cy="33" rx="78" ry="19" transform="rotate(-8 84 33)"/><path d="m123 1 -8 35M133 0l-8 35"/></svg></h1>
+<p>欢迎来到我的博客，老师！</p>
+<div class="tiles">
+<a href="#posts"><b class="glass"><svg viewBox="0 0 48 48"><g transform="rotate(9 24 24)"><rect x="10" y="5" width="29" height="38" rx="4" fill="#fff"/><path d="M17 6v36M7 14h6m-6 10h6M7 34h6"/><path stroke="#08adea" d="M23 16h10m-10 7h7"/></g></svg></b>文章</a>
+<button data-open="categories"><b class="glass"><svg viewBox="0 0 48 48"><path fill="#ffd86b" d="M5 37V11q0-4 4-4h10l5 6h14q4 0 4 4v20Z"/><path fill="#fff3bd" d="M6 37 9 21q.5-3 4-3h29q3 0 2 4l-3 16q-.5 3-4 3H10q-5 0-4-4Z"/><path d="M29 26h8"/></svg></b>分类</button>
+<button data-open="about"><b class="glass"><svg viewBox="0 0 48 48"><g transform="rotate(-8 24 24)"><rect x="4" y="10" width="40" height="30" rx="5" fill="white"/><circle cx="17" cy="22" r="5" fill="#8ee1ff"/><path fill="#8ee1ff" d="M9 34a8 6 0 0 1 16 0Z"/><path d="M29 21h9m-9 6h6"/><rect fill="#ff9fae" x="18" y="5" width="12" height="9" rx="2"/></g></svg></b>关于我</button>
+<a href="https://github.com/JRY666" target="_blank" rel="noopener"><b class="glass"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none;width:51%"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.16c-3.24.7-3.92-1.38-3.92-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.41-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.13-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.82 0c2.22-1.51 3.2-1.2 3.2-1.2.64 1.6.24 2.78.12 3.08.75.82 1.2 1.86 1.2 3.13 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg></b>GitHub</a>
+</div></div>
+<div class="base"><time></time><a href="#posts" aria-label="向下阅读"><svg viewBox="0 0 24 24"><path d="m4 6 8 7 8-7M4 13l8 7 8-7"/></svg></a>
+<button class="glass round" id="eye" aria-label="欣赏壁纸" title="欣赏壁纸" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+</section>
+<main id="posts"><div class="kicker"><i></i> ARCHIVE</div><h2>最新文章</h2><div id="filters"></div><div id="list"></div></main>
+<footer>© JRY666 · 蔚蓝手记　<a href="#home">回到顶部 ↑</a></footer>
+<dialog><button aria-label="关闭" id="close">×</button><article></article></dialog>
+<script src="blog.js"></script>
+</body></html>
