@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新建文章 · 蔚蓝手记</title>
+<link rel="icon" href="/plane.svg">
+<link rel="stylesheet" href="/style.css?v=2">
+<body class="inside">
+<main>
+<div class="bar"><a class="brand" href="/"><img src="/plane.svg" width="40" alt="">蔚蓝手记</a><a href="/#posts">← 文章列表</a></div>
+<form class="paper" id="editor">
+<div class="kicker"><i></i> NEW POST</div>
+<h1>新建文章</h1>
+<label>文章标题<input name="heading" placeholder="例如：树上启发式合并" required maxlength="120"></label>
+<div class="fields"><label>分类<input name="topic" required maxlength="30" value="编程" list="topics"></label>
+<datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"></datalist>
+<label>网址后缀<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="72" title="使用小写英文字母、数字，单词间用短横线连接" placeholder="dsu-on-tree"></label></div>
+<small id="path"></small>
+<label>正文 · Markdown<textarea name="body" required rows="10" placeholder="用 ## 写小标题，代码块可以用三个反引号和 cpp 开头。"></textarea></label>
+<div class="bar"><small id="save" role="status"></small><button type="button" id="clear">清空草稿</button></div>
+<h2>发布到 GitHub</h2>
+<p>先复制文章，再打开 GitHub，将内容粘贴到已命名的新文件中，确认 Commit changes。提交到 main 后，网站会自动更新。只有仓库协作者可以直接发布。</p>
+<button class="chip active" type="submit">1　复制文章</button>
+<a class="chip" id="publish" target="_blank" rel="noopener" hidden>2　打开 GitHub ↗</a>
+<button class="chip" type="submit" value="download">下载 .md</button>
+<small id="status" role="status"></small>
+<textarea id="fallback" aria-label="手动复制内容" hidden readonly rows="7"></textarea>
+</form></main><script src="/editor.js"></script></body></html>

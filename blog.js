@@ -1,16 +1,7 @@
-// 新文章放在数组开头。body 中每个字符串对应一段正文。
-const posts = [
-  {title:'你好，基沃托斯！', tag:'随笔', body:[
-    '欢迎来到蔚蓝手记，我是 JRY666。这里会用来写代码笔记，也留一点地方放日常随想。',
-    '给首页留了一个小彩蛋。点右下角的眼睛，文字和图标就会收起来，露出完整的天空。再点一次，就能回到主页。'
-  ]},
-  {title:'C++ 笔记 · 从一份空模板开始', tag:'编程', body:[
-    '写第一份 C++ 模板时，先留一个能编译运行的小程序，后面再按题目需要添加函数。',
-    '如果只用 cin 和 cout，可以在读入前调用 ios::sync_with_stdio(false)，关闭 C++ 流与 C 标准输入输出的同步。之后尽量避免混用 scanf 和 cin。',
-    '再写上 cin.tie(nullptr)，就能取消每次读入前自动刷新 cout 的行为。做交互题时，记得在输出询问后用 cout << flush 主动刷新。'
-  ]}
-];
 const $ = s => document.querySelector(s);
+const posts = Array.from(document.querySelectorAll('#list a'), link => ({
+  tag: link.dataset.topic, link, text: link.textContent.toLowerCase()
+}));
 const dialog = $('dialog'), article = $('article');
 function show(title) {
   article.replaceChildren();
@@ -22,25 +13,7 @@ function show(title) {
 }
 function rows(root, items) {
   root.replaceChildren();
-  for (const item of items) {
-    const button = document.createElement('button');
-    button.className = 'row';
-    for (const [tag, value] of [['small',item.tag],['strong',item.title]]) {
-      const el = document.createElement(tag);
-      el.textContent = value;
-      button.append(el);
-    }
-    button.onclick = () => {
-      show(item.title);
-      for (const line of item.body) {
-        const p = document.createElement('p');
-        p.textContent = line;
-        article.append(p);
-      }
-      $('#close').focus();
-    };
-    root.append(button);
-  }
+  for (const item of items) root.append(item.link.cloneNode(true));
   if (!items.length) root.textContent = '没有找到相关文章，换个关键词试试。';
 }
 function filters(root, selected) {
@@ -79,7 +52,7 @@ $('#search').onclick = () => {
   input.placeholder = '输入标题、分类或正文关键词';
   input.setAttribute('aria-label', input.placeholder);
   article.append(input,results);
-  input.oninput = () => rows(results,posts.filter(p => [p.title,p.tag,...p.body].join(' ').toLowerCase().includes(input.value.trim().toLowerCase())));
+  input.oninput = () => rows(results,posts.filter(p => p.text.includes(input.value.trim().toLowerCase())));
   input.oninput();
   input.focus();
 };

@@ -1,0 +1,11 @@
+title: 蔚蓝手记
+timezone: Asia/Shanghai
+theme: null
+permalink: /posts/:year-:month-:day/:slug/
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      topic: 随笔

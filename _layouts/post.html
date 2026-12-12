@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title | escape }} · 蔚蓝手记</title>
+<link rel="icon" href="/plane.svg">
+<link rel="stylesheet" href="/style.css?v=2">
+<body class="inside">
+<main>
+<div class="bar"><a class="brand" href="/"><img src="/plane.svg" width="40" alt="">蔚蓝手记</a><a href="/#posts">← 文章列表</a></div>
+<article class="paper">
+<div class="kicker"><i></i>{{ page.topic | escape }}　/　{{ page.date | date: "%Y-%m-%d" }}</div>
+<h1>{{ page.title | escape }}</h1>
+<div class="prose">{{ content }}</div>
+<div class="next">
+{% if page.previous %}<a href="{{ page.previous.url }}">← {{ page.previous.title | escape }}</a>{% endif %}
+{% if page.next %}<a href="{{ page.next.url }}">{{ page.next.title | escape }} →</a>{% endif %}
+</div>
+</article>
+<footer><a href="/#posts">全部文章</a>　·　<a href="/">JRY666</a></footer>
+</main></body></html>
