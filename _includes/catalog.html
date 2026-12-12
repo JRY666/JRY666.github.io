@@ -4,11 +4,19 @@
 <div class="feed">
 <div class="frost tools">
 <div class="views"><a href="/#posts">全部文章</a><a href="/solutions/">题解专栏</a><a href="/archives/">时间归档</a><a href="/templates/">算法模板库</a></div>
+{% if page.view == 'templates' %}
+<p>36 份 C++17 新编模板，未经洛谷评测。<a class="chip" href="/templates/JRY-CPP17.zip" download>下载源码和 VS Code 片段 ↓</a></p>
+{% endif %}
 <input type="search" id="query" aria-label="搜索全文" placeholder="搜索题号、标题、算法或正文…">
 <div id="filters" aria-label="筛选标签"></div><small id="count" role="status"></small>
 </div>
 <div id="list">
-{% for p in site.posts %}
+{% assign entries = site.posts %}
+{% if page.view == 'templates' %}
+  {% assign library = site.pages | where: "topic", "算法模板" | sort: "url" %}
+  {% assign entries = library | concat: site.posts %}
+{% endif %}
+{% for p in entries %}
 <div class="entry frost" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-id="{{ p.problem | escape }}">
 <div class="meta">{{ p.topic | escape }}　·　{{ p.date | date: '%Y.%m.%d' }}{% if p.problem %}　·　{{ p.problem | escape }}{% endif %}{% if p.difficulty %}　·　{{ p.difficulty | escape }}{% endif %}</div>
 <a class="post-title" href="{{ p.url | relative_url }}">{{ p.title | escape }}</a>
