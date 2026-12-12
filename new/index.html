@@ -16,6 +16,7 @@
 <datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"></datalist>
 <label>网址后缀<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="72" title="使用小写英文字母、数字，单词间用短横线连接" placeholder="dsu-on-tree"></label></div>
 <small id="path"></small>
+<div style="margin-top:20px"><button type="button" class="chip" data-insert="inline">行内公式</button><button type="button" class="chip" data-insert="block">独立公式</button><button type="button" class="chip" data-insert="cpp">C++ 代码</button></div>
 <label>正文 · Markdown<textarea name="body" required rows="10" placeholder="用 ## 写小标题，代码块可以用三个反引号和 cpp 开头。"></textarea></label>
 <div class="bar"><small id="save" role="status"></small><button type="button" id="clear">清空草稿</button></div>
 <h2>发布到 GitHub</h2>
@@ -25,4 +26,4 @@
 <button class="chip" type="submit" value="download">下载 .md</button>
 <small id="status" role="status"></small>
 <textarea id="fallback" aria-label="手动复制内容" hidden readonly rows="7"></textarea>
-</form></main><script src="/editor.js"></script></body></html>
+</form></main><script src="/editor.js?v=3"></script></body></html>

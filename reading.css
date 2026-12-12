@@ -1,0 +1,24 @@
+.prose mjx-container[jax="CHTML"][display="true"]{overflow-x:auto;overflow-y:hidden;padding:.45em 0;max-width:100%}
+.prose mjx-container{color:#163c60;overflow-wrap:normal}
+.prose mjx-container svg{width:initial;fill:currentColor;stroke:none}
+.prose .listing{margin:1.5em 0;border-radius:12px;overflow:hidden;background:#f7f9fc;border:1px solid #d6e5f1;color:#233953;box-shadow:0 4px 12px #225a830a;text-align:left}
+.code-head{display:flex;align-items:center;gap:12px;background:#edf5fc;border-bottom:1px solid #dce8f4;padding:8px 14px;font:14px/1.6 Arial,sans-serif}
+.lang{color:#066da5;border-left:3px solid #16aceb;padding-left:9px}
+.count{color:#59738b;font-size:12px}
+.copy{margin-left:auto;color:#006fa9;border-radius:6px;padding:3px 9px;font-size:13px;background:#fff;border:1px solid #c8deed}
+.copy:hover,.copy:focus-visible{color:white;background:#087db4}
+.copy-source{position:fixed;top:0;left:0;opacity:0;pointer-events:none}
+.code-panel{display:flex;align-items:stretch;font:14px/24px Menlo,Consolas,"Liberation Mono",monospace;white-space:pre}
+.numbers{flex:none;color:#8296ac;background:#f0f5fa;border-right:1px solid #deebf4;padding:14px 12px;text-align:right;user-select:none;-webkit-user-select:none}
+.prose .listing pre,.prose .listing code{font:inherit;white-space:pre;word-break:normal;overflow-wrap:normal;color:inherit;background:transparent;margin:0;border-radius:0;text-shadow:none}
+.prose .listing pre{flex:1;min-width:0;overflow-x:auto;padding:14px 16px;tab-size:4}
+.prose .listing code{display:block;padding:0}
+.listing :is(.k,.kd,.kn,.kr,.kw,.kc){color:#9148b2;font-weight:bold}
+.listing :is(.kt,.nc,.nb,.nn,.bp){color:#006da6}
+.listing :is(.nf,.fm){color:#995509}
+.listing :is(.o,.ow){color:#b42156}
+.listing :is(.c,.c1,.cm,.cs){color:#518161;font-style:italic}
+.listing :is(.cp,.cpf){color:#126d97}
+.listing :is(.s,.s1,.s2,.sc,.se,.sh){color:#aa372e}
+.listing :is(.m,.mi,.mf,.mh,.mo,.il){color:#11785b}
+@media(max-width:520px){.prose .listing{margin-inline:-12px}.code-panel{font-size:13px}.numbers{padding-inline:8px}.prose .listing pre{padding-inline:10px}}

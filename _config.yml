@@ -9,3 +9,7 @@ defaults:
     values:
       layout: post
       topic: 随笔
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  math_engine: mathjax

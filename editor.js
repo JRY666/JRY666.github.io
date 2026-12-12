@@ -66,3 +66,20 @@ form.onsubmit = async e => {
     status.textContent = '请手动复制下方全文，再打开 GitHub。';
   }
 };
+const area = fields.body;
+const snippets = {
+  inline: ['$','O(n\\log n)','$'],
+  block: ['\n\n$$\n','\\sum_{i=1}^{n} a_i','\n$$\n\n'],
+  cpp: ['\n\n```cpp\n','// 在这里写 C++ 代码','\n```\n\n']
+};
+for (const button of form.querySelectorAll('[data-insert]')) {
+  button.onclick = () => {
+    const [left, hint, right] = snippets[button.dataset.insert];
+    const start = area.selectionStart;
+    const value = area.value.slice(start,area.selectionEnd) || hint;
+    area.setRangeText(left+value+right,start,area.selectionEnd,'end');
+    area.focus();
+    area.setSelectionRange(start+left.length,start+left.length+value.length);
+    saveDraft();
+  };
+}
