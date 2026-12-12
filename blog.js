@@ -1,63 +1,95 @@
-const $ = s => document.querySelector(s);
-const posts = Array.from(document.querySelectorAll('#list a'), link => ({
-  tag: link.dataset.topic, link, text: link.textContent.toLowerCase()
-}));
-const dialog = $('dialog'), article = $('article');
-function show(title) {
-  article.replaceChildren();
-  const heading = document.createElement('h2');
-  heading.textContent = title;
-  article.append(heading);
-  if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
-}
-function rows(root, items) {
-  root.replaceChildren();
-  for (const item of items) root.append(item.link.cloneNode(true));
-  if (!items.length) root.textContent = '没有找到相关文章，换个关键词试试。';
-}
-function filters(root, selected) {
-  root.replaceChildren();
-  for (const tag of new Set(['全部', ...posts.map(item => item.tag)])) {
-    const button = document.createElement('button');
-    button.textContent = tag;
-    button.className = tag === selected ? 'chip active' : 'chip';
-    button.onclick = () => {
-      if (dialog.open) dialog.close();
-      render(tag);
-      $('#posts').scrollIntoView();
-    };
-    root.append(button);
-  }
-}
-function render(tag) {
-  filters($('#filters'),tag);
-  rows($('#list'),posts.filter(item => tag === '全部' || item.tag === tag));
-}
-render('全部');
-document.querySelectorAll('[data-open="about"]').forEach(button => button.onclick = () => {
-  show('关于我');
-  article.insertAdjacentHTML('beforeend','<p>你好，我是 JRY666。这里是我的个人博客「蔚蓝手记」，用来分享编程笔记和日常随笔。</p><p>本站是《蔚蓝档案》主题的非官方个人站，首页插画由 AI 生成。</p><a href="https://github.com/JRY666">前往 GitHub ↗</a>');
+(()=>{
+const $=s=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
+const view=document.body.dataset.view||'home',timeline=view==='archives';
+const list=$('#list'),query=$('#query'),filters=$('#filters');
+const tagsOf=node=>all('.labels button',node).map(b=>b.textContent);
+const posts=all('.entry').map(node=>{
+ const tags=tagsOf(node),topic=node.dataset.topic;
+ return {node,tags,topic,solution:!!node.dataset.id||topic==='题解',body:node.querySelector('.body-text').textContent.replace(/\s+/g,' '),text:node.textContent.toLowerCase(),month:node.dataset.month};
 });
-$('[data-open="categories"]').onclick = () => {
-  show('文章分类');
-  const box = document.createElement('div');
-  article.append(box);
-  filters(box);
-};
-$('#search').onclick = () => {
-  show('搜索文章');
-  const input = document.createElement('input'), results = document.createElement('div');
-  input.type = 'search';
-  input.placeholder = '输入标题、分类或正文关键词';
-  input.setAttribute('aria-label', input.placeholder);
-  article.append(input,results);
-  input.oninput = () => rows(results,posts.filter(p => p.text.includes(input.value.trim().toLowerCase())));
-  input.oninput();
-  input.focus();
-};
-$('#close').onclick = () => dialog.close();
-dialog.onclick = e => { if(e.target === dialog) dialog.close(); };
+const visible=posts.filter(p=>view!=='solutions'||p.solution);
+const tags=[...new Set(visible.flatMap(p=>[p.topic,...p.tags]))];
+const params=new URLSearchParams(location.search);
+let selected=new Set(params.getAll('tag').filter(t=>tags.includes(t)));
+query.value=params.get('q')||'';
+$('.views').children[['home','solutions','archives'].indexOf(view)].setAttribute('aria-current','page');
+$('.numbers-card').innerHTML=[['文章',posts.length],['题解',posts.filter(p=>p.solution).length],['标签',new Set(posts.flatMap(p=>p.tags)).size]].map(([s,n])=>'<div><b>'+n+'</b>'+s+'</div>').join('');
+function chip(tag,root){
+ const btn=document.createElement('button');btn.textContent=tag;
+ btn.onclick=()=>{if(tag==='全部')selected.clear();else if(selected.has(tag))selected.delete(tag);else selected.add(tag);render();if(root!==filters)filters.scrollIntoView({block:'center'})};
+ root.append(btn);
+}
+for(const tag of ['全部',...tags])chip(tag,filters);
+for(const tag of new Set(visible.flatMap(p=>p.tags)))chip(tag,$('.cloud'));
+function match(text,word){
+ const direct=text.indexOf(word);
+ if(direct>=0)return text.slice(direct,direct+word.length);
+ if(word.length<2||word.length>40)return '';
+ // Allow small gaps and a single typo in longer ASCII keywords.
+ for(let i=text.indexOf(word[0]);i>=0;i=text.indexOf(word[0],i+1)){
+  let j=i+1,k=1;
+  while(k<word.length&&j<text.length&&j-i<word.length+3){if(text[j]===word[k])k++;j++}
+  if(k===word.length)return text.slice(i,j);
+ }
+ if(/^[a-z0-9]{4,}$/i.test(word)){
+  for(const token of text.match(/[a-z0-9]+/g)||[]){
+   if(Math.abs(token.length-word.length)>1)continue;
+   let i=0;while(i<token.length&&token[i]===word[i])i++;
+   if(token.slice(i+Number(token.length>=word.length))===word.slice(i+Number(word.length>=token.length)))return token;
+  }
+ }
+ return '';
+}
+function highlight(el,hits){
+ const str=el.textContent,low=str.toLowerCase();
+ let start=0;
+ el.replaceChildren();
+ while(start<str.length){
+  let next=str.length,hit='';
+  for(const h of hits){const i=low.indexOf(h,start);if(i>=0&&i<next){next=i;hit=h}}
+  el.append(str.slice(start,next));if(!hit)break;
+  const m=document.createElement('mark');m.textContent=str.slice(next,next+hit.length);el.append(m);start=next+hit.length;
+ }
+}
+function render(save=true){
+ const words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ for(const b of all('button',filters))b.setAttribute('aria-pressed',b.textContent==='全部'?!selected.size:selected.has(b.textContent));
+ const results=[];
+ for(const p of visible){
+  if([...selected].some(t=>t!==p.topic&&!p.tags.includes(t)))continue;
+  const hits=words.map(w=>match(p.text,w));if(hits.some(h=>!h))continue;
+  results.push({p,hits,score:words.reduce((n,w)=>n+Number(p.text.includes(w))+2*Number(p.node.querySelector('.post-title').textContent.toLowerCase().includes(w)),0)});
+ }
+ if(!timeline)results.sort((a,b)=>b.score-a.score);
+ list.replaceChildren();list.classList.toggle('timeline',timeline);
+ let last='';
+ for(const {p,hits} of results){
+  if(timeline&&last!==p.month){last=p.month;const h=document.createElement('h2');h.textContent=last.replace('-',' 年 ')+' 月';list.append(h)}
+  const card=p.node.cloneNode(true);card.querySelector('.body-text').remove();
+  const desc=card.querySelector('.desc');
+  if(words.length){
+   const pos=hits.map(h=>p.body.toLowerCase().indexOf(h)).find(i=>i>=0);
+   if(pos!==undefined)desc.textContent=(pos>26?'…':'')+p.body.slice(Math.max(0,pos-26),pos+90)+(pos+90<p.body.length?'…':'');
+   for(const el of all('.post-title,.desc,.meta,.labels button',card))highlight(el,hits);
+  }
+  for(const b of all('.labels button',card))b.onclick=()=>{selected=new Set([b.textContent]);render();filters.scrollIntoView({block:'center'})};
+  list.append(card);
+ }
+ $('#count').textContent=results.length?'共 '+results.length+' 篇'+(selected.size>1?' · 同时匹配所选标签':''):'没有匹配的文章';
+ if(!results.length){let b=document.createElement('button');b.className='chip';b.textContent='清除搜索与筛选';b.onclick=()=>{query.value='';selected.clear();render()};list.append(b)}
+ if(save){
+  const url=new URL(location.href);url.searchParams.delete('tag');url.searchParams.delete('q');
+  if(query.value.trim())url.searchParams.set('q',query.value.trim());
+  for(const t of selected)url.searchParams.append('tag',t);
+  if(view==='home')url.hash='posts';
+  history.replaceState(null,'',url);
+ }
+}
+query.addEventListener('input',()=>render());render(false);
+if(view!=='home')return;
+for(const el of all('[data-open="about"]'))el.onclick=()=>$('#profile').scrollIntoView({block:'center'});
+$('[data-open="categories"]').onclick=()=>$('#posts').scrollIntoView();
+$('#search').onclick=()=>{query.focus({preventScroll:true});$('#posts').scrollIntoView()};
 const eye = $('#eye');
 eye.onclick = () => {
   const clean = $('.hero').classList.toggle('clean');
@@ -73,3 +105,4 @@ function clock() {
 }
 clock();
 setInterval(clock,1000);
+})();

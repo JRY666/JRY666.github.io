@@ -1,29 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新建文章 · 蔚蓝手记</title>
 <link rel="icon" href="/plane.svg">
-<link rel="stylesheet" href="/style.css?v=2">
-<body class="inside">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/editor.css">
+<script src="/theme.js" defer></script>
+<script src="/editor.js" defer></script>
+</head>
+<body class="inside editor-page">
 <main>
-<div class="bar"><a class="brand" href="/"><img src="/plane.svg" width="40" alt="">蔚蓝手记</a><a href="/#posts">← 文章列表</a></div>
-<form class="paper" id="editor">
-<div class="kicker"><i></i> NEW POST</div>
-<h1>新建文章</h1>
-<label>文章标题<input name="heading" placeholder="例如：树上启发式合并" required maxlength="120"></label>
-<div class="fields"><label>分类<input name="topic" required maxlength="30" value="编程" list="topics"></label>
-<datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"></datalist>
-<label>网址后缀<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="72" title="使用小写英文字母、数字，单词间用短横线连接" placeholder="dsu-on-tree"></label></div>
-<small id="path"></small>
-<div style="margin-top:20px"><button type="button" class="chip" data-insert="inline">行内公式</button><button type="button" class="chip" data-insert="block">独立公式</button><button type="button" class="chip" data-insert="cpp">C++ 代码</button></div>
-<label>正文 · Markdown<textarea name="body" required rows="10" placeholder="用 ## 写小标题，代码块可以用三个反引号和 cpp 开头。"></textarea></label>
-<div class="bar"><small id="save" role="status"></small><button type="button" id="clear">清空草稿</button></div>
-<h2>发布到 GitHub</h2>
-<p>先复制文章，再打开 GitHub，将内容粘贴到已命名的新文件中，确认 Commit changes。提交到 main 后，网站会自动更新。只有仓库协作者可以直接发布。</p>
-<button class="chip active" type="submit">1　复制文章</button>
-<a class="chip" id="publish" target="_blank" rel="noopener" hidden>2　打开 GitHub ↗</a>
-<button class="chip" type="submit" value="download">下载 .md</button>
-<small id="status" role="status"></small>
-<textarea id="fallback" aria-label="手动复制内容" hidden readonly rows="7"></textarea>
-</form></main><script src="/editor.js?v=3"></script></body></html>
+<nav class="bar editor-nav" aria-label="页面导航">
+  <a class="brand" href="/"><img src="/plane.svg" width="40" alt="">蔚蓝手记</a>
+  <a href="/#posts">返回文章</a>
+  <button type="button" data-settings aria-label="设置">设置</button>
+</nav>
+<form class="paper" id="editor" method="post"><button type="submit" hidden disabled></button>
+  <h1>新建文章</h1>
+  <label>文章标题<input name="heading" placeholder="例如：树上启发式合并" required maxlength="120"></label>
+  <div class="editor-fields">
+    <label>分类<input name="topic" required maxlength="30" value="编程" list="topics"></label>
+    <datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"></datalist>
+    <label>网址后缀<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="72" title="使用小写英文字母、数字，单词间用短横线连接"></label>
+  </div>
+  <small id="path"></small>
+  <label>标签<input name="tags" placeholder="例如：数据结构，启发式合并" maxlength="200"></label>
+  <details id="solution">
+    <summary>题解信息</summary>
+    <div class="editor-fields">
+      <label>题号或题名<input name="problem" placeholder="例如：P4556 雨天的尾巴" maxlength="120"></label>
+      <label>难度<input name="difficulty" placeholder="例如：提高／省选" maxlength="40"></label>
+    </div>
+    <label>原题链接<input name="source" type="url" placeholder="https://" maxlength="500"></label>
+  </details>
+  <label>摘要<input name="summary" maxlength="200" placeholder="用于文章列表"></label>
+
+  <div class="editor-tabs" role="tablist" aria-label="正文视图">
+    <button type="button" role="tab" aria-controls="writing" aria-selected="true" id="write-tab">编辑</button>
+    <button type="button" role="tab" aria-controls="preview-panel" aria-selected="false" tabindex="-1" id="preview-tab">预览</button>
+  </div>
+  <div class="editor-split" data-view="writing">
+    <section id="writing">
+      <div class="editor-pane-title">
+        <label for="body-md">正文 · Markdown</label>
+        <div class="editor-toolbar" aria-label="插入格式">
+          <button type="button" data-insert="inline">行内公式</button>
+          <button type="button" data-insert="block">独立公式</button>
+          <button type="button" data-insert="cpp">C++ 代码</button>
+        </div>
+      </div>
+      <textarea name="body" id="body-md" required rows="15" spellcheck="false" placeholder="用 ## 写小标题，用三个反引号和 cpp 开始代码块。"></textarea>
+    </section>
+    <section id="preview-panel">
+      <div class="editor-pane-title"><span>预览</span></div>
+      <iframe id="preview" title="Markdown 实时预览" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+    </section>
+  </div>
+
+  <div class="editor-actions editor-draft"><small id="save" role="status"></small><button type="button" id="clear">清空草稿</button></div>
+  <h2>发布到 GitHub</h2>
+  <p id="token-help">使用仅授权此仓库且拥有 Contents 读写权限的细粒度个人访问令牌。令牌只在本页使用，提交请求结束后清空，发布会在 main 分支创建新文章。</p>
+  <label>GitHub 令牌<input id="github-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="token-help" placeholder="github_pat_…"></label>
+  <div class="editor-actions">
+    <button class="chip active" type="submit" value="github">一键发布</button>
+    <button class="chip" type="submit" value="copy">复制 Markdown</button>
+    <button class="chip" type="submit" value="download">下载 .md</button>
+    <a class="chip" id="publish" target="_blank" rel="noopener noreferrer" hidden>打开 GitHub ↗</a>
+  </div>
+  <small id="status" role="status"></small>
+  <a id="published" target="_blank" rel="noopener noreferrer" hidden>查看 GitHub 提交的文章 ↗</a>
+  <textarea id="fallback" aria-label="手动复制内容" hidden readonly rows="7"></textarea>
+</form>
+</main>
+</body>
+</html>

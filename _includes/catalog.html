@@ -1,0 +1,26 @@
+<main id="posts" class="catalog">
+<div class="section-title"><div class="kicker"><i></i> KIVOTOS　 /　 NOTES</div><a class="chip active" href="/new/">＋ 写文章</a></div>
+<div class="catalog-grid">
+<div class="feed">
+<div class="frost tools">
+<div class="views"><a href="/#posts">全部文章</a><a href="/solutions/">题解专栏</a><a href="/archives/">时间归档</a></div>
+<input type="search" id="query" aria-label="搜索全文" placeholder="搜索题号、标题、算法或正文…">
+<div id="filters" aria-label="筛选标签"></div><small id="count" role="status"></small>
+</div>
+<div id="list">
+{% for p in site.posts %}
+<div class="entry frost" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-id="{{ p.problem | escape }}">
+<div class="meta">{{ p.topic | escape }}　·　{{ p.date | date: '%Y.%m.%d' }}{% if p.problem %}　·　{{ p.problem | escape }}{% endif %}{% if p.difficulty %}　·　{{ p.difficulty | escape }}{% endif %}</div>
+<a class="post-title" href="{{ p.url | relative_url }}">{{ p.title | escape }}</a>
+<p class="desc">{{ p.summary | default: p.excerpt | strip_html | truncate: 100 | escape }}</p>
+<div class="labels">{% for tag in p.tags %}<button type="button">{{ tag | escape }}</button>{% endfor %}
+{% assign scheme = p.source | slice: 0, 8 %}{% if scheme == "https://" %}<a href="{{ p.source | escape }}" target="_blank" rel="noopener noreferrer">原题 ↗</a>{% endif %}</div>
+<span class="body-text" hidden>{{ p.content | strip_html | escape }}</span></div>
+{% endfor %}
+</div></div>
+<aside class="frost profile" id="profile"><div class="passport"></div><img src="/plane.svg" width="60" alt=""><strong>JRY666</strong><small>KIVOTOS　/　OI NOTES</small>
+<p>这里是蔚蓝手记。记录算法、题解和日常随想。</p><div class="numbers-card"></div>
+<div class="cloud"></div><a href="https://github.com/JRY666" target="_blank" rel="noopener">GitHub ↗</a></aside>
+</div></main>
+<footer>© JRY666 · 蔚蓝手记　<a href="/">返回首页 ↑</a></footer>
+<script src="/blog.js?v=4"></script>

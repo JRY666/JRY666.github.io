@@ -8,14 +8,15 @@ layout: null
 <meta name="theme-color" content="#89d9ff">
 <title>JRY666 · 蔚蓝手记</title>
 <link rel="icon" href="plane.svg">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=4">
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/catalog.css"><script src="/theme.js"></script>
 <body>
 <section class="hero" id="home">
 <header>
 <a class="brand" href="#home"><img src="plane.svg" width="46" alt="">蔚蓝手记</a>
-<nav><a href="#home">首页</a><a href="#posts">文章</a><button data-open="about">关于</button></nav>
+<nav><a href="#home">首页</a><a href="#posts">文章</a><a href="/solutions/">题解</a><a href="/archives/">归档</a><button data-open="about">关于</button></nav>
 <button class="glass round" id="search" aria-label="搜索文章" title="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
-</header>
+<button type="button" class="glass round" data-settings aria-label="外观设置" title="外观设置"><svg viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button></header>
 <div class="intro">
 <div class="kicker"><i></i> KIVOTOS &nbsp; / &nbsp; PERSONAL BLOG</div>
 <h1>JRY<span>666</span><svg viewBox="0 0 168 65" aria-hidden="true"><ellipse cx="84" cy="33" rx="78" ry="19" transform="rotate(-8 84 33)"/><path d="m123 1 -8 35M133 0l-8 35"/></svg></h1>
@@ -29,12 +30,5 @@ layout: null
 <div class="base"><time></time><a href="#posts" aria-label="向下阅读"><svg viewBox="0 0 24 24"><path d="m4 6 8 7 8-7M4 13l8 7 8-7"/></svg></a>
 <button class="glass round" id="eye" aria-label="欣赏壁纸" title="欣赏壁纸" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 </section>
-<main id="posts"><div class="kicker"><i></i> ARCHIVE</div><div class="section-title"><h2>最新文章</h2><a class="chip active" href="/new/">＋ 新建文章</a></div><div id="filters"></div><div id="list">
-{% for p in site.posts %}
-<a class="row" href="{{ p.url | relative_url }}" data-topic="{{ p.topic | escape }}"><small>{{ p.topic | escape }} · {{ p.date | date: "%Y-%m-%d" }}</small><strong>{{ p.title | escape }}</strong><span hidden>{{ p.content | strip_html | escape }}</span></a>
-{% endfor %}
-</div></main>
-<footer>© JRY666 · 蔚蓝手记　<a href="#home">回到顶部 ↑</a></footer>
-<dialog><button aria-label="关闭" id="close">×</button><article></article></dialog>
-<script src="/blog.js?v=2"></script>
+{% include catalog.html %}
 </body></html>
