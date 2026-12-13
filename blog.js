@@ -5,18 +5,36 @@ const list=$('#list'),query=$('#query'),filters=$('#filters');
 const tagsOf=node=>all('.labels button',node).map(b=>b.textContent);
 const posts=all('.entry').map(node=>{
  const tags=tagsOf(node),topic=node.dataset.topic;
- return {node,tags,topic,solution:!!node.dataset.id||topic==='题解',body:node.querySelector('.body-text').textContent.replace(/\s+/g,' '),text:node.textContent.toLowerCase(),month:node.dataset.month};
+ return {node,tags,topic,template:topic==='算法模板',solution:topic==='题解',date:Number(node.dataset.date),body:node.querySelector('.body-text').textContent.replace(/\s+/g,' '),text:node.textContent.toLowerCase(),month:node.dataset.month};
 });
-const visible=posts.filter(p=>view==='templates'?p.topic==='算法模板'||p.tags.includes('算法模板'):view!=='solutions'||p.solution);
+// Use the same collection for all views. A problem number is metadata only.
+posts.sort((a,b)=>b.date-a.date);
+const visible=posts.filter(p=>view==='templates'?p.template:view==='solutions'?p.solution:true);
 const tags=[...new Set(visible.flatMap(p=>[p.topic,...p.tags]))];
 const params=new URLSearchParams(location.search);
-let selected=new Set(params.getAll('tag').filter(t=>tags.includes(t)));
+const selected=new Set(params.getAll('tag').filter(t=>tags.includes(t)));
 query.value=params.get('q')||'';
-$('.views').children[['home','solutions','archives','templates'].indexOf(view)].setAttribute('aria-current','page');
-$('.numbers-card').innerHTML=[['文章',posts.length],['题解',posts.filter(p=>p.solution).length],['标签',new Set(posts.flatMap(p=>p.tags)).size]].map(([s,n])=>'<div><b>'+n+'</b>'+s+'</div>').join('');
+$('.views a[data-view="'+view+'"]').setAttribute('aria-current','page');
+const stats=[['全部',posts.length],['题解',posts.filter(p=>p.solution).length],['模板',posts.filter(p=>p.template).length]];
+$('.numbers-card').innerHTML=stats.map(([s,n])=>'<div><b>'+n+'</b>'+s+'</div>').join('');
+function resetSearch(){
+ query.value='';
+ selected.clear();
+ render();
+}
+$('#reset-search').onclick=resetSearch;
+function toggleTag(tag){
+ if(selected.has(tag))selected.delete(tag);
+ else selected.add(tag);
+ render();
+}
 function chip(tag,root){
  const btn=document.createElement('button');btn.textContent=tag;
- btn.onclick=()=>{if(tag==='全部')selected.clear();else if(selected.has(tag))selected.delete(tag);else selected.add(tag);render();if(root!==filters)filters.scrollIntoView({block:'center'})};
+ btn.onclick=()=>{
+  if(tag==='全部')resetSearch();
+  else toggleTag(tag);
+  if(root!==filters)filters.scrollIntoView({block:'center'});
+ };
  root.append(btn);
 }
 for(const tag of ['全部',...tags])chip(tag,filters);
@@ -24,7 +42,7 @@ for(const tag of new Set(visible.flatMap(p=>p.tags)))chip(tag,$('.cloud'));
 function match(text,word){
  const direct=text.indexOf(word);
  if(direct>=0)return text.slice(direct,direct+word.length);
- if(word.length<2||word.length>40)return '';
+ if(word.length<2||word.length>40||/^(?:[a-z]+)?\d+$/.test(word))return '';
  // Allow small gaps and a single typo in longer ASCII keywords.
  for(let i=text.indexOf(word[0]);i>=0;i=text.indexOf(word[0],i+1)){
   let j=i+1,k=1;
@@ -53,17 +71,28 @@ function highlight(el,hits){
 }
 function render(save=true){
  const words=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
- for(const b of all('button',filters))b.setAttribute('aria-pressed',b.textContent==='全部'?!selected.size:selected.has(b.textContent));
+ for(const b of all('#filters button,.cloud button'))b.setAttribute('aria-pressed',b.textContent==='全部'?!selected.size&&!words.length:selected.has(b.textContent));
  const results=[];
  for(const p of visible){
   if([...selected].some(t=>t!==p.topic&&!p.tags.includes(t)))continue;
-  const hits=words.map(w=>match(p.text,w));if(hits.some(h=>!h))continue;
+  const hits=words.map(w=>/^[pb]\d{4,}$/.test(w)
+    ? (p.node.dataset.id.toLowerCase().split(/\s+/)[0]===w?w:'')
+    : match(p.text,w));if(hits.some(h=>!h))continue;
   results.push({p,hits,score:words.reduce((n,w)=>n+Number(p.text.includes(w))+2*Number(p.node.querySelector('.post-title').textContent.toLowerCase().includes(w)),0)});
  }
- if(!timeline)results.sort((a,b)=>b.score-a.score);
+ const grouped=view==='home'&&!words.length&&!selected.size;
+ if(grouped)results.sort((a,b)=>Number(a.p.template)-Number(b.p.template));
+ else if(!timeline)results.sort((a,b)=>b.score-a.score);
  list.replaceChildren();list.classList.toggle('timeline',timeline);
  let last='';
  for(const {p,hits} of results){
+  if(grouped&&last!==p.template){
+   last=p.template;
+   const h=document.createElement('h2');
+   h.className='catalog-group';
+   h.textContent=p.template?'算法模板 · '+stats[2][1]:'博客文章 · '+(posts.length-stats[2][1]);
+   list.append(h);
+  }
   if(timeline&&last!==p.month){last=p.month;const h=document.createElement('h2');h.textContent=last.replace('-',' 年 ')+' 月';list.append(h)}
   const card=p.node.cloneNode(true);card.querySelector('.body-text').remove();
   const desc=card.querySelector('.desc');
@@ -72,11 +101,13 @@ function render(save=true){
    if(pos!==undefined)desc.textContent=(pos>26?'…':'')+p.body.slice(Math.max(0,pos-26),pos+90)+(pos+90<p.body.length?'…':'');
    for(const el of all('.post-title,.desc,.meta,.labels button',card))highlight(el,hits);
   }
-  for(const b of all('.labels button',card))b.onclick=()=>{selected=new Set([b.textContent]);render();filters.scrollIntoView({block:'center'})};
+  for(const b of all('.labels button',card))b.onclick=()=>{toggleTag(b.textContent);filters.scrollIntoView({block:'center'})};
   list.append(card);
  }
- $('#count').textContent=results.length?'共 '+results.length+' 篇'+(selected.size>1?' · 同时匹配所选标签':''):'没有匹配的文章';
- if(!results.length){let b=document.createElement('button');b.className='chip';b.textContent='清除搜索与筛选';b.onclick=()=>{query.value='';selected.clear();render()};list.append(b)}
+ const filtering=!!(selected.size||words.length);
+ $('#reset-search').hidden=!filtering;
+ $('#count').textContent=(filtering?'匹配 '+results.length+' / '+visible.length:'共 '+visible.length)+' 篇'+(selected.size>1?' · 同时匹配所选标签':'');
+ if(!results.length)list.textContent=filtering?'没有匹配结果，请更换关键词或清除筛选。':'该栏目暂无内容。';
  if(save){
   const url=new URL(location.href);url.searchParams.delete('tag');url.searchParams.delete('q');
   if(query.value.trim())url.searchParams.set('q',query.value.trim());
@@ -88,7 +119,10 @@ function render(save=true){
 query.addEventListener('input',()=>render());render(false);
 if(view!=='home')return;
 for(const el of all('[data-open="about"]'))el.onclick=()=>$('#profile').scrollIntoView({block:'center'});
-$('[data-open="categories"]').onclick=()=>$('#posts').scrollIntoView();
+$('[data-open="categories"]').onclick=()=>{
+ filters.scrollIntoView({block:'center'});
+ filters.querySelector('button').focus({preventScroll:true});
+};
 $('#search').onclick=()=>{query.focus({preventScroll:true});$('#posts').scrollIntoView()};
 const eye = $('#eye');
 eye.onclick = () => {

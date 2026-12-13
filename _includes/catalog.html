@@ -3,7 +3,7 @@
 <div class="catalog-grid">
 <div class="feed">
 <div class="frost tools">
-<div class="views"><a href="/#posts">全部文章</a><a href="/solutions/">题解专栏</a><a href="/archives/">时间归档</a><a href="/templates/">算法模板库</a></div>
+<div class="views"><a data-view="home" href="/#posts">全部文章</a><a data-view="solutions" href="/solutions/">题解专栏</a><a data-view="archives" href="/archives/">时间归档</a><a data-view="templates" href="/templates/">算法模板库</a></div>
 {% if page.view == 'templates' %}
 <p>Jiaorenyu 的 40 份洛谷 AC 提交，按 6 类算法整理。查看评测记录可能需要登录洛谷。</p>
 <div class="labels"><a class="chip" href="/templates/?tag=洛谷%20AC">只看洛谷 AC</a>
@@ -11,18 +11,14 @@
 <a href="/templates/JRY-CPP17.zip" download>旧版参考模板包 ↓</a></div>
 {% endif %}
 <input type="search" id="query" aria-label="搜索全文" placeholder="搜索题号、标题、算法或正文…">
-<div id="filters" aria-label="筛选标签"></div><small id="count" role="status"></small>
+<div id="filters" aria-label="分类和标签"></div>
+<div class="result-summary"><small id="count" role="status"></small><button type="button" id="reset-search" hidden>清除搜索与筛选</button></div>
 </div>
 <div id="list">
-{% assign entries = site.posts %}
-{% if page.view == 'templates' %}
-  {% assign library = site.pages | where: "topic", "算法模板" | sort: "url" %}
-  {% assign ac = library | where_exp: "item", "item.record_id" %}
-  {% assign other = library | where_exp: "item", "item.record_id == nil" %}
-  {% assign entries = ac | concat: other | concat: site.posts %}
-{% endif %}
+{% assign library = site.pages | where: "topic", "算法模板" | sort: "url" %}
+{% assign entries = site.posts | concat: library %}
 {% for p in entries %}
-<div class="entry frost" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-id="{{ p.problem | escape }}">
+<div class="entry frost" data-topic="{{ p.topic | escape }}" data-date="{{ p.date | date: '%s' }}" data-month="{{ p.date | date: '%Y-%m' }}" data-id="{{ p.problem | escape }}">
 <div class="meta">{{ p.topic | escape }}　·　{{ p.date | date: '%Y.%m.%d' }}{% if p.problem %}　·　{{ p.problem | escape }}{% endif %}{% if p.difficulty %}　·　{{ p.difficulty | escape }}{% endif %}</div>
 <a class="post-title" href="{{ p.url | relative_url }}">{{ p.title | escape }}</a>
 <p class="desc">{{ p.summary | default: p.excerpt | strip_html | truncate: 100 | escape }}</p>
@@ -37,4 +33,4 @@
 <div class="cloud"></div><a href="https://github.com/JRY666" target="_blank" rel="noopener">GitHub ↗</a></aside>
 </div></main>
 <footer>© JRY666 · 蔚蓝手记　<a href="/">返回首页 ↑</a></footer>
-<script src="/blog.js?v=5"></script>
+<script src="/blog.js?v=6"></script>

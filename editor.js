@@ -81,7 +81,6 @@ if (!fields.slug.value) suggestSlug();
 updateFields();
 form.addEventListener('input', event => {
   if (!draftFields.includes(event.target.name)) return;
-  if (event.target === fields.problem && textOf('problem')) fields.topic.value = '题解';
   saveDraft();
 });
 get('clear').addEventListener('click', () => {
@@ -95,7 +94,7 @@ get('clear').addEventListener('click', () => {
 function buildPost(date) {
   const metadata = [
     'title: ' + JSON.stringify(textOf('heading')),
-    'topic: ' + JSON.stringify(textOf('problem') ? '题解' : textOf('topic')),
+    'topic: ' + JSON.stringify(textOf('topic')),
     'date: ' + date + ' +0800'
   ];
   const tags = [...new Set(textOf('tags').split(/[,，、]+/).map(tag => tag.trim()).filter(Boolean))];

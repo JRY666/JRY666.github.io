@@ -1,7 +1,7 @@
 ---
 title: "C++ 笔记 · 从一份空模板开始"
-topic: "编程"
-tags: ["前缀和", "C++", "基础算法", "算法模板"]
+topic: "题解"
+tags: ["前缀和", "C++", "基础算法", "编程"]
 problem: "CSES 1646"
 source: "https://cses.fi/problemset/task/1646/"
 difficulty: "入门（自评）"

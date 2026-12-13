@@ -24,3 +24,7 @@ mark{background:#ffe392;color:#493710;border-radius:3px}
 .timeline h2:before{content:"";position:absolute;left:-27px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
 .catalog .section-title .chip{margin:0}
 @media(max-width:820px){.catalog-grid{grid-template-columns:minmax(0,1fr)}.profile{position:static}.views{font-size:15px;gap:16px}.catalog .kicker{font-size:10px;letter-spacing:1px}.frost:not(.profile){padding:16px}.catalog-nav{font-size:14px}.catalog{padding-top:30px}.catalog-nav .brand{letter-spacing:0}}
+.catalog-group{font-size:20px;margin:26px 0 12px}
+.result-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#reset-search{color:var(--accent);font-size:14px}
+.cloud [aria-pressed=true]{background:var(--accent);color:var(--surface)}

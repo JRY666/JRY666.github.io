@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/editor.css">
 <script src="/theme.js" defer></script>
-<script src="/editor.js" defer></script>
+<script src="/editor.js?v=2" defer></script>
 </head>
 <body class="inside editor-page">
 <main>
@@ -23,13 +23,14 @@
   <label>文章标题<input name="heading" placeholder="例如：树上启发式合并" required maxlength="120"></label>
   <div class="editor-fields">
     <label>分类<input name="topic" required maxlength="30" value="编程" list="topics"></label>
-    <datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"></datalist>
+    <datalist id="topics"><option value="编程"><option value="随笔"><option value="题解"><option value="算法模板"></datalist>
     <label>网址后缀<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="72" title="使用小写英文字母、数字，单词间用短横线连接"></label>
   </div>
   <small id="path"></small>
   <label>标签<input name="tags" placeholder="例如：数据结构，启发式合并" maxlength="200"></label>
   <details id="solution">
-    <summary>题解信息</summary>
+    <summary>关联题目（可选）</summary>
+    <p>分类选「题解」或「算法模板」即可收入对应专栏。填写题号不会改变分类。</p>
     <div class="editor-fields">
       <label>题号或题名<input name="problem" placeholder="例如：P4556 雨天的尾巴" maxlength="120"></label>
       <label>难度<input name="difficulty" placeholder="例如：提高／省选" maxlength="40"></label>
