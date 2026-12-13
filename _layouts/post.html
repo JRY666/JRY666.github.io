@@ -16,7 +16,7 @@
   <div class="bar">
     <a class="brand" href="/"><img src="/plane.svg" width="40" alt="">蔚蓝手记</a>
     <div class="reading-actions">
-      {% if page.topic == "算法模板" %}<a href="/templates/">← 模板库</a>{% else %}<a href="/#posts">← 文章列表</a>{% endif %}
+      {% if page.topic == "算法模板" %}<a href="/templates/">← 模板库</a>{% elsif page.topic == "题解" %}<a href="/solutions/">← 题解专栏</a>{% else %}<a href="/#posts">← 文章列表</a>{% endif %}
       <button type="button" data-settings>设置</button>
     </div>
   </div>
@@ -51,7 +51,8 @@
         </div>
         {% endif %}
       </header>
-      <div class="prose"{% if page.ac_code %} data-original-code="{{ page.ac_code | escape }}"{% endif %}>{{ content }}</div>
+      {% assign original_code = page.ac_code | default: page.solution_code %}
+      <div class="prose"{% if original_code %} data-original-code="{{ original_code | escape }}"{% endif %}>{{ content }}</div>
       <div class="next">
         {% if page.previous %}<a href="{{ page.previous.url }}">← {{ page.previous.title | escape }}</a>{% endif %}
         {% if page.next %}<a href="{{ page.next.url }}">{{ page.next.title | escape }} →</a>{% endif %}

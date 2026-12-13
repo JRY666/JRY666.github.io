@@ -4,12 +4,6 @@
 <div class="feed">
 <div class="frost tools">
 <div class="views"><a data-view="home" href="/#posts">全部文章</a><a data-view="solutions" href="/solutions/">题解专栏</a><a data-view="archives" href="/archives/">时间归档</a><a data-view="templates" href="/templates/">算法模板库</a></div>
-{% if page.view == 'templates' %}
-<p>Jiaorenyu 的 40 份洛谷 AC 提交，按 6 类算法整理。查看评测记录可能需要登录洛谷。</p>
-<div class="labels"><a class="chip" href="/templates/?tag=洛谷%20AC">只看洛谷 AC</a>
-<a class="chip" href="/templates/Jiaorenyu-AC.zip" download>下载 40 份源码、离线网页和 VS Code 片段 ↓</a>
-<a href="/templates/JRY-CPP17.zip" download>旧版参考模板包 ↓</a></div>
-{% endif %}
 <input type="search" id="query" aria-label="搜索全文" placeholder="搜索题号、标题、算法或正文…">
 <div id="filters" aria-label="分类和标签"></div>
 <div class="result-summary"><small id="count" role="status"></small><button type="button" id="reset-search" hidden>清除搜索与筛选</button></div>
