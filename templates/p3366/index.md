@@ -1,53 +1,22 @@
 ---
-title: "Kruskal 最小生成树"
+title: "最小生成树"
 topic: "算法模板"
 layout: "post"
-tags: ["图论", "C++"]
-summary: "无向边按权值升序排列。只选连接不同集合的边，选不足 n−1 条说明图不连通。时间 O(m log m)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "图论与树", "C++"]
+summary: "Kruskal 按边权从小到大选边，用并查集跳过连接同一集合的边。"
+date: "2026-12-13"
 problem: "P3366"
 source: "https://www.luogu.com.cn/problem/P3366"
+record_id: "237589705"
+ac_code: "//kruskal算法\n#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N = 5e3+10,M = 2e5+10;\nint n,m,cntb=0,ans=0;\nint fa[N];\nstruct Edge{\n    int u,v,w;\n}g[M];\nbool cmp(Edge x,Edge y){\n    return x.w<y.w;\n}\nint fd(int x){\n    if(x==fa[x]) return x; return fa[x]=fd(fa[x]); \n}\nsigned main(){\n    cin>>n>>m;\n    for(int i=1;i<=m;i++)cin>>g[i].u>>g[i].v>>g[i].w;\n    for(int i=1;i<=n;i++)fa[i]=i;\n    sort(g+1,g+m+1,cmp);\n    for(int i=1;i<=m;i++){\n        auto [u,v,w]=g[i];\n        if(fd(u)!=fd(v)){\n            fa[fd(u)]=fd(v);\n            cntb++,ans+=w;\n            if(cntb==n-1){\n                cout<<ans<<endl;\n                return 0;\n            }\n        } \n    }\n    cout<<\"orz\"<<endl;\n    return 0;\n}"
 ---
 
-无向边按权值升序排列。只选连接不同集合的边，选不足 n−1 条说明图不连通。时间 O(m log m)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=5005;
-int n,m,fa[N],ans,cnt;
-struct edge{
-    int u,v,w;
-}e[200010];
-
-int find(int x){
-    if(x==fa[x]) return x;
-    return fa[x]=find(fa[x]);
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    for(int i=1;i<=n;i++) fa[i]=i;
-    for(int i=1;i<=m;i++) cin>>e[i].u>>e[i].v>>e[i].w;
-    sort(e+1,e+m+1,[](edge a,edge b){
-        return a.w<b.w;
-    });
-    for(int i=1;i<=m;i++){
-        int x=find(e[i].u),y=find(e[i].v);
-        if(x==y) continue;
-        fa[x]=y;
-        ans+=e[i].w;
-        if(++cnt==n-1) break;
-    }
-    if(cnt==n-1) cout<<ans<<'\n';
-    else cout<<"orz\n";
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -66,5 +35,3 @@ signed main(){
 ```text
 2
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

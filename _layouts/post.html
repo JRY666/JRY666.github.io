@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/reading.css">
 <script defer src="/theme.js"></script>
 <script type="module" src="/assistant.js"></script>
-<script defer src="/reading.js"></script>
+<script defer src="/reading.js?v=ac1"></script>
 <body class="inside">
 <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 <main class="reading-shell">
@@ -40,6 +40,7 @@
             {% if page.problem %}<div><dt>题号</dt><dd>{{ page.problem | escape }}</dd></div>{% endif %}
             {% if page.difficulty %}<div><dt>难度</dt><dd>{{ page.difficulty | escape }}</dd></div>{% endif %}
             {% if protocol == "https://" %}<div><dt>来源</dt><dd><a href="{{ source | escape }}" target="_blank" rel="noopener noreferrer">原题 ↗</a></dd></div>{% endif %}
+            {% if page.record_id %}<div><dt>洛谷 AC</dt><dd><a href="https://www.luogu.com.cn/record/{{ page.record_id | escape }}" target="_blank" rel="noopener noreferrer">Jiaorenyu · #{{ page.record_id | escape }} ↗</a></dd></div>{% endif %}
           </dl>
           {% endif %}
           {% if page.tags.size > 0 %}
@@ -50,7 +51,7 @@
         </div>
         {% endif %}
       </header>
-      <div class="prose">{{ content }}</div>
+      <div class="prose"{% if page.ac_code %} data-original-code="{{ page.ac_code | escape }}"{% endif %}>{{ content }}</div>
       <div class="next">
         {% if page.previous %}<a href="{{ page.previous.url }}">← {{ page.previous.title | escape }}</a>{% endif %}
         {% if page.next %}<a href="{{ page.next.url }}">{{ page.next.title | escape }} →</a>{% endif %}

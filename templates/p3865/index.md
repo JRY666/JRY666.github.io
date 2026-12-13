@@ -1,44 +1,22 @@
 ---
-title: "ST 表 · 静态区间最大值"
+title: "ST 表 & RMQ 问题"
 topic: "算法模板"
 layout: "post"
-tags: ["数据结构", "C++"]
-summary: "取两个长度为 2 的幂的区间覆盖询问范围。最大值允许重复计算。预处理 O(n log n)，查询 O(1)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数据结构", "C++"]
+summary: "ST 表预处理长度为 2 的幂的区间最大值。查询只需取两个覆盖区间的最大值。"
+date: "2026-12-13"
 problem: "P3865"
 source: "https://www.luogu.com.cn/problem/P3865"
+record_id: "304340731"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long \nconst int N=5e5+10;\nint n,m;\nint a[N],f[25][N];\n\nvoid build(){\n    for(int i=1;(1<<i)<=n;i++){\n        for(int j=1;j+(1<<i)-1<=n;j++){\n            f[i][j]=max(f[i-1][j],f[i-1][j+(1<<(i-1))]);\n        }\n    }\n}\n\nint query(int l,int r){\n    int k=__lg(r-l+1);\n    return max(f[k][l],f[k][r-(1<<k)+1]);\n}\n\nsigned main(){\n    ios::sync_with_stdio(0);\n    cin.tie(0),cout.tie(0);\n    cin>>n>>m;\n    for(int i=1;i<=n;i++){\n        cin>>a[i];\n        f[0][i]=a[i];\n    }\n    build();\n    for(int i=1,l,r;i<=m;i++){\n        cin>>l>>r;\n        cout<<query(l,r)<<\"\\n\";\n    }\n    return 0;\n}"
 ---
 
-取两个长度为 2 的幂的区间覆盖询问范围。最大值允许重复计算。预处理 O(n log n)，查询 O(1)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e5+10;
-int n,m,lg[N],f[N][18];
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    for(int i=1;i<=n;i++) cin>>f[i][0];
-    for(int i=2;i<=n;i++) lg[i]=lg[i>>1]+1;
-    for(int j=1;j<=lg[n];j++){
-        for(int i=1;i+(1<<j)-1<=n;i++){
-            f[i][j]=max(f[i][j-1],f[i+(1<<(j-1))][j-1]);
-        }
-    }
-    while(m--){
-        int l,r;
-        cin>>l>>r;
-        int k=lg[r-l+1];
-        cout<<max(f[l][k],f[r-(1<<k)+1][k])<<'\n';
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -60,5 +38,3 @@ signed main(){
 9
 9
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

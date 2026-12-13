@@ -1,54 +1,22 @@
 ---
-title: "高斯消元"
+title: "高斯消元法"
 topic: "算法模板"
 layout: "post"
-tags: ["数学", "C++"]
-summary: "逐列选绝对值最大的主元，将其他行这一列消成 0。没有唯一解时输出 No Solution。时间 O(n³)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数学与博弈", "C++"]
+summary: "高斯消元逐列选择绝对值最大的主元并消去其他行对应系数，无法得到唯一解时输出 No Solution。"
+date: "2026-12-13"
 problem: "P3389"
 source: "https://www.luogu.com.cn/problem/P3389"
+record_id: "267553255"
+ac_code: "#include <bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N=110;\nconst double eps=1e-8;\ndouble a[N][N];\nint n;\n\nbool Gauss(){\n\tint r=1;\n\tfor(int i=1;i<=n;i++){\n\t\tint mxr=r;\n\t\tfor(int j=r+1;j<=n;j++)\n\t\t\tif(fabs(a[j][i])>fabs(a[mxr][i]))\n\t\t\t\tmxr=j;\n\t\tif(fabs(a[mxr][i])<eps) return 0;\n\t\tswap(a[r],a[mxr]);\n\t\tdouble div_val=a[r][i];\n\t\tfor(int k=i;k<=n+1;k++) a[r][k]/=div_val;\n\t\tfor(int j=1;j<=n;j++){\n\t\t\tif(j==r||fabs(a[j][i])<eps) continue;\n\t\t\tdouble factor=a[j][i];\n\t\t\tfor(int k=i;k<=n+1;k++)\n\t\t\t\ta[j][k]-=factor*a[r][k];\n\t\t}\n\t\tr++;\n\t}\n\treturn 1;\n}\n\nsigned main(){\n\tios::sync_with_stdio(false);\n\tcin.tie(0);\n\tcin>>n;\n\tfor(int i=1;i<=n;i++)\n\t\tfor(int j=1;j<=n+1;j++)\n\t\t\tcin>>a[i][j];\n\tif(!Gauss()){\n\t\tcout<<\"No Solution\"<<endl;\n\t\treturn 0;\n\t}\n\tfor(int i=1;i<=n;i++){\n\t\tprintf(\"%.2lf\\n\",a[i][n+1]);\n\t}\n\treturn 0;\n}\n"
 ---
 
-逐列选绝对值最大的主元，将其他行这一列消成 0。没有唯一解时输出 No Solution。时间 O(n³)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=110;
-const double eps=1e-9;
-int n;
-double a[N][N];
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n;
-    for(int i=1;i<=n;i++){
-        for(int j=1;j<=n+1;j++) cin>>a[i][j];
-    }
-    for(int i=1;i<=n;i++){
-        int t=i;
-        for(int j=i+1;j<=n;j++){
-            if(fabs(a[j][i])>fabs(a[t][i])) t=j;
-        }
-        if(fabs(a[t][i])<eps){
-            cout<<"No Solution\n";
-            return 0;
-        }
-        swap(a[t],a[i]);
-        for(int j=n+1;j>=i;j--) a[i][j]/=a[i][i];
-        for(int j=1;j<=n;j++){
-            if(j==i) continue;
-            for(int k=n+1;k>=i;k--) a[j][k]-=a[j][i]*a[i][k];
-        }
-    }
-    cout<<fixed<<setprecision(2);
-    for(int i=1;i<=n;i++) cout<<(fabs(a[i][n+1])<0.005?0:a[i][n+1])<<'\n';
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -67,5 +35,3 @@ signed main(){
 3.00
 2.00
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

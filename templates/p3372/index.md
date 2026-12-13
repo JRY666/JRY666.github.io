@@ -1,90 +1,22 @@
 ---
-title: "线段树 · 区间加与区间和"
+title: "线段树 1"
 topic: "算法模板"
 layout: "post"
-tags: ["数据结构", "C++"]
-summary: "懒标记记录整段尚未下传的增量。区间和增加量等于区间长度乘 k。建树 O(n)，单次操作 O(log n)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数据结构", "C++"]
+summary: "线段树维护区间和。区间加在节点上累积懒标记，下传时按左右区间长度分别更新。"
+date: "2026-12-13"
 problem: "P3372"
 source: "https://www.luogu.com.cn/problem/P3372"
+record_id: "297303290"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\n#define l(u) (u<<1)\n#define r(u) (u<<1|1)\nconst int N = 1e5+10;\nint n, m, a[N], cnt = 0;\nstruct node{\n    int x, l=0;\n}tree[N*4];\n\nvoid lazy(int u, int l, int r){\n    if(tree[u].l){\n        tree[l(u)].l+=tree[u].l, tree[r(u)].l+=tree[u].l;\n        int mid=(l+r)/2;\n        tree[l(u)].x+=tree[u].l*(mid-l+1);\n        tree[r(u)].x+=tree[u].l*(r-mid);\n        tree[u].l=0;\n    }\n}\n\nvoid build(int u, int l, int r){\n    if(l==r){\n        tree[u].x=a[l];\n        return ;\n    }\n    int mid=(l+r)/2;\n    build(l(u),l,mid);\n    build(r(u),mid+1,r);\n    tree[u].x=tree[l(u)].x+tree[r(u)].x;\n}\nint query(int u, int l, int r, int L, int R){\n    if(L<=l&&r<=R){\n        return tree[u].x;\n    }\n    lazy(u, l, r);\n    int mid=(l+r)/2, cnt=0;\n    if(L<=mid) cnt+=query(l(u),l,mid,L,R);\n    if(mid<R) cnt+=query(r(u),mid+1,r,L,R);\n    return cnt;\n}\nvoid jia(int u, int l, int r, int L, int R, int k){\n    if(L<=l&&r<=R){\n        tree[u].l+=k;\n        tree[u].x+=k*(r-l+1);\n        return ;\n    }\n    lazy(u, l, r);\n    int mid=(l+r)/2, cnt=0;\n    if(L<=mid) jia(l(u),l,mid,L,R,k);\n    if(mid<R)  jia(r(u),mid+1,r,L,R,k);\n    tree[u].x=tree[l(u)].x+tree[r(u)].x;\n}\n\nsigned main(){\n    ios::sync_with_stdio(0);\n    cin.tie(0); cout.tie(0);\n    cin >> n >> m;\n    for(int i = 1; i <= n; i++){\n        cin >>a[i];\n    }\n    build(1,1,n);\n    while(m--){\n        int mode,x,y;\n        cin >> mode >> x >> y;\n        if(mode == 1){\n            int k;\n            cin >> k;\n            jia(1,1,n,x,y,k);\n        }\n        else{\n            cout << query(1,1,n,x,y) << endl;\n        }\n    }\n    return 0;\n}\n"
 ---
 
-懒标记记录整段尚未下传的增量。区间和增加量等于区间长度乘 k。建树 O(n)，单次操作 O(log n)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e5+10;
-int n,m,s[N<<2],tag[N<<2];
-
-void pushup(int p){
-    s[p]=s[p<<1]+s[p<<1|1];
-}
-
-void build(int p,int l,int r){
-    if(l==r){
-        cin>>s[p];
-        return;
-    }
-    int mid=(l+r)>>1;
-    build(p<<1,l,mid);
-    build(p<<1|1,mid+1,r);
-    pushup(p);
-}
-
-void calc(int p,int len,int k){
-    s[p]+=len*k;
-    tag[p]+=k;
-}
-
-void pushdown(int p,int l,int r){
-    if(!tag[p]) return;
-    int mid=(l+r)>>1;
-    calc(p<<1,mid-l+1,tag[p]);
-    calc(p<<1|1,r-mid,tag[p]);
-    tag[p]=0;
-}
-
-void add(int p,int l,int r,int x,int y,int k){
-    if(x<=l&&r<=y){
-        calc(p,r-l+1,k);
-        return;
-    }
-    pushdown(p,l,r);
-    int mid=(l+r)>>1;
-    if(x<=mid) add(p<<1,l,mid,x,y,k);
-    if(y>mid) add(p<<1|1,mid+1,r,x,y,k);
-    pushup(p);
-}
-
-int query(int p,int l,int r,int x,int y){
-    if(x<=l&&r<=y) return s[p];
-    pushdown(p,l,r);
-    int mid=(l+r)>>1,ans=0;
-    if(x<=mid) ans+=query(p<<1,l,mid,x,y);
-    if(y>mid) ans+=query(p<<1|1,mid+1,r,x,y);
-    return ans;
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    build(1,1,n);
-    while(m--){
-        int op,x,y,k;
-        cin>>op>>x>>y;
-        if(op==1){
-            cin>>k;
-            add(1,1,n,x,y,k);
-        }
-        else cout<<query(1,1,n,x,y)<<'\n';
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -106,5 +38,3 @@ signed main(){
 9
 8
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

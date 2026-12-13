@@ -2,55 +2,21 @@
 title: "差分约束"
 topic: "算法模板"
 layout: "post"
-tags: ["图论", "C++"]
-summary: "把 xᵤ−xᵥ≤w 转成从 v 到 u 的有向边。所有点初值为 0，一起入队，任意负环都意味着无解。最坏 O(nm)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "图论与树", "C++"]
+summary: "差分约束转成有向边，添加零号超级源点，用队列松弛求一组可行解。"
+date: "2026-12-13"
 problem: "P5960"
 source: "https://www.luogu.com.cn/problem/P5960"
+record_id: "253153914"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n// #define int long long\nconst int N=5e3+10;\nint dis[N],f[N];\nint k, n, m;\nstruct node{\n\tint v,w;\n};\nvector<node>g[N];\nsigned main(){\n\tcin>>n>>m;\n\tfor(int i=1;i<=m;i++){\n\t\tint u,v,w;\n\t\tcin>>u>>v>>w;\n\t\tg[v].push_back({u,w});\n\t}\n\tfor(int i=1;i<=n;i++)g[0].push_back({i,0});\n\tmemset(dis,63,sizeof(dis));\n\tdis[0]=0;\n\tqueue<int>q;\n\tq.push(0);\n\twhile(!q.empty()){\n\t\tint x=q.front();q.pop();\n\t\tif(f[x]>n+1){\n\t\t\tcout<<\"NO\"<<endl;\n\t\t\treturn 0;\n\t\t}\n\t\tfor(auto[v,w]:g[x]){\n\t\t\tif(dis[v]>dis[x]+w){\n\t\t\t\tf[v]=f[x]+1;\n\t\t\t\tdis[v]=dis[x]+w;\n\t\t\t\tq.push(v);\n\t\t\t}\n\t\t}\n\t}\n\tfor(int i=1;i<=n;i++)cout<<dis[i]<<\" \";\n\treturn 0;\n}"
 ---
 
-把 xᵤ−xᵥ≤w 转成从 v 到 u 的有向边。所有点初值为 0，一起入队，任意负环都意味着无解。最坏 O(nm)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=5010;
-int n,m,dis[N],cnt[N];
-bool vis[N];
-vector<pair<int,int>> g[N];
-queue<int> q;
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    for(int i=1;i<=m;i++){
-        int u,v,w;
-        cin>>u>>v>>w;
-        g[v].push_back({u,w});
-    }
-    for(int i=1;i<=n;i++) q.push(i),vis[i]=1;
-    while(q.size()){
-        int u=q.front();
-        q.pop();
-        vis[u]=0;
-        for(auto [v,w]:g[u]){
-            if(dis[v]<=dis[u]+w) continue;
-            dis[v]=dis[u]+w;
-            cnt[v]=cnt[u]+1;
-            if(cnt[v]>=n){
-                cout<<"NO\n";
-                return 0;
-            }
-            if(!vis[v]) q.push(v),vis[v]=1;
-        }
-    }
-    for(int i=1;i<=n;i++) cout<<dis[i]<<" ";
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -68,5 +34,3 @@ signed main(){
 ```text
 -3 -1 0
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

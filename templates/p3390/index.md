@@ -2,57 +2,21 @@
 title: "矩阵快速幂"
 topic: "算法模板"
 layout: "post"
-tags: ["数学", "C++"]
-summary: "将快速幂中的乘法换成矩阵乘法，初值设为单位矩阵。时间 O(n³ log k)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数学与博弈", "C++"]
+summary: "矩阵快速幂从单位矩阵出发，用矩阵乘法完成按位累乘。"
+date: "2026-12-13"
 problem: "P3390"
 source: "https://www.luogu.com.cn/problem/P3390"
+record_id: "276471434"
+ac_code: "#include <bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N = 110,mod=1e9+7;\nint n,m,k;\n\nstruct Node{\n\tint a[N][N];\n\tint n;\n    void build(int x){\n    \tn = x;\n    \tfor(int i=1;i<=n;i++) a[i][i] = 1;\n    }\n\tint& operator()(int x, int y){\n\t\treturn a[x][y];\n\t}\n};\n\nNode operator*(Node a, Node b){\n\tNode c;\n\tmemset(c.a,0,sizeof(c.a));\n\tint n=a.n;\n\tc.n=n;\n\tfor(int i=1;i<=n;i++)\n\t\tfor(int j=1;j<=n;j++)\n\t\t\tfor(int l=1;l<=n;l++)\n\t\t\t\tc(i,j)=(c(i,j)+a(i,l)*b(l,j))%mod;\n\treturn c;\n}\n\nNode ksm(Node a, int b)\n{\n\tNode c;\n\tc.build(n);\n\twhile(b){\n\t\tif(b%2) c=c*a;\n\t\tb/=2;\n\t\ta=a*a;\n\t}\n\treturn c;\n}\nsigned main() \n{\n\tcin>>n>>m;\n\tNode a;\n\ta.build(n);\n\tfor(int i=1;i<=n;i++){\n\t\tfor(int j=1;j<=n;j++){\n\t\t\tcin>>a(i,j);\n\t\t}\n\t}\n\ta=ksm(a,m);\t\t\n\tfor(int i=1;i<=n;i++){\n\t\tfor(int j=1;j<=n;j++)\n\t\t\tcout<<a(i,j)<<\" \";\n\t\tcout<<endl;\n\t}\n\t\n\t\n    return 0;\n}\n"
 ---
 
-将快速幂中的乘法换成矩阵乘法，初值设为单位矩阵。时间 O(n³ log k)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=110,mod=1e9+7;
-int n,k;
-struct node{
-    int a[N][N];
-    node operator*(const node &b)const{
-        node c={};
-        for(int i=1;i<=n;i++){
-            for(int k=1;k<=n;k++){
-                for(int j=1;j<=n;j++){
-                    c.a[i][j]=(c.a[i][j]+a[i][k]*b.a[k][j])%mod;
-                }
-            }
-        }
-        return c;
-    }
-}a,ans;
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>k;
-    for(int i=1;i<=n;i++){
-        ans.a[i][i]=1;
-        for(int j=1;j<=n;j++) cin>>a.a[i][j];
-    }
-    while(k){
-        if(k&1) ans=ans*a;
-        a=a*a;
-        k>>=1;
-    }
-    for(int i=1;i<=n;i++){
-        for(int j=1;j<=n;j++) cout<<ans.a[i][j]<<" ";
-        cout<<'\n';
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -71,5 +35,3 @@ signed main(){
 8 5
 5 3
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

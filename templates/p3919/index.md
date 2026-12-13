@@ -1,79 +1,22 @@
 ---
-title: "可持久化数组"
+title: "可持久化线段树 1（可持久化数组）"
 topic: "算法模板"
 layout: "post"
-tags: ["数据结构", "C++"]
-summary: "每次修改仅复制根到叶子的一条路径，查询操作直接复用原版本的根。节点编号和值用 32 位整数。单次操作 O(log n)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数据结构", "C++"]
+summary: "可持久化线段树复制修改路径，查询从指定版本的根出发。"
+date: "2026-12-13"
 problem: "P3919"
 source: "https://www.luogu.com.cn/problem/P3919"
+record_id: "269809981"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n// #define int long long\nconst int N=1e6+10;\nint n,m,cnt=0;\nint a[N],b[N];\nstruct node{\n    int l,r;\n    int x;\n}tr[N*30];\nint bx(int u){\n    cnt++;\n    tr[cnt]=tr[u];\n    return cnt;\n}\nint build(int u,int l,int r){\n    u=bx(u);\n    if(l==r){\n        tr[u].x=a[l];\n        return u;\n    }\n    int mid=l+r>>1;\n\ttr[u].l=build(tr[u].l,l,mid);\n\ttr[u].r=build(tr[u].r,mid+1,r);\n\treturn u;\n}\nint add(int u,int l,int r,int ix,int x){\n    u=bx(u);\n    if(l==r){\n        tr[u].x=x;\n        return u;\n    }\n    int mid=l+r>>1;\n\tif(ix<=mid) tr[u].l=add(tr[u].l,l,mid,ix,x);\n\tif(ix>mid)  tr[u].r=add(tr[u].r,mid+1,r,ix,x);\n\treturn u;\n}\nint query(int u,int l,int r,int ix){\n    if(l==r){\n        return tr[u].x;\n    }\n    int mid=l+r>>1;\n\tif(ix<=mid) return query(tr[u].l,l,mid,ix);\n\tif(ix>mid)  return query(tr[u].r,mid+1,r,ix);\n}\n\n\nsigned main(){\n    ios::sync_with_stdio(0);\n\tcin>>n>>m;\n\tfor(int i=1;i<=n;i++) cin>>a[i];\n    b[0]=build(1,1,n);\n\tfor(int i=1;i<=m;i++){\n\t\tint mode;\n\t\tint x,y,z;\n\t\tcin>>x>>mode>>y;\n\t\tif(mode==1){\n            cin>>z;\n\t\t\tb[i]=add(b[x],1,n,y,z);\n\t\t}\n\t\telse{\n            cout<<query(b[x],1,n,y)<<endl;\n            b[i]=b[x];\n        } \n\t}\n\t\n\treturn 0;\n}"
 ---
 
-每次修改仅复制根到叶子的一条路径，查询操作直接复用原版本的根。节点编号和值用 32 位整数。单次操作 O(log n)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e6+10;
-int n,m,tot,rt[N];
-struct node{
-    int32_t l,r,v;
-}t[N*23];
-
-int build(int l,int r){
-    int p=++tot;
-    if(l==r){
-        cin>>t[p].v;
-        return p;
-    }
-    int mid=(l+r)>>1;
-    t[p].l=build(l,mid);
-    t[p].r=build(mid+1,r);
-    return p;
-}
-
-int update(int x,int l,int r,int k,int v){
-    int p=++tot;
-    t[p]=t[x];
-    if(l==r){
-        t[p].v=v;
-        return p;
-    }
-    int mid=(l+r)>>1;
-    if(k<=mid) t[p].l=update(t[x].l,l,mid,k,v);
-    else t[p].r=update(t[x].r,mid+1,r,k,v);
-    return p;
-}
-
-int query(int p,int l,int r,int k){
-    if(l==r) return t[p].v;
-    int mid=(l+r)>>1;
-    if(k<=mid) return query(t[p].l,l,mid,k);
-    return query(t[p].r,mid+1,r,k);
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    rt[0]=build(1,n);
-    for(int i=1;i<=m;i++){
-        int x,op,k,v;
-        cin>>x>>op>>k;
-        if(op==1){
-            cin>>v;
-            rt[i]=update(rt[x],1,n,k,v);
-        }
-        else{
-            rt[i]=rt[x];
-            cout<<query(rt[i],1,n,k)<<'\n';
-        }
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -96,5 +39,3 @@ signed main(){
 9
 1
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

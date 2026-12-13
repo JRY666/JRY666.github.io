@@ -1,68 +1,22 @@
 ---
-title: "SPFA 判负环"
+title: "负环"
 topic: "算法模板"
 layout: "post"
-tags: ["图论", "C++"]
-summary: "只检查从 1 可达的负环。非负边双向加入，负边单向加入。记录当前路径边数，达到 n 就存在负环。最坏 O(nm)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "图论与树", "C++"]
+summary: "SPFA 从 1 号点出发，用当前路径边数判定可达负环。非负边双向建图，负边单向建图。"
+date: "2026-12-13"
 problem: "P3385"
 source: "https://www.luogu.com.cn/problem/P3385"
+record_id: "197162242"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N = 2e3 + 10;\nint T, n, m, s, ans = 0; \nint dis[N], cnt[N];\nbool vis[N];\nstruct Node{\n\tint v, w;\n};\n\nvoid hanshu(){\n\tvector<Node> g[N];\n\tcin >> n >> m;\n\ts = 1;\n\tfor(int i = 1; i <= m; i++){\n\t\tint x, y, z; \n\t\tcin >> x >> y >> z;\n\t\tif(z < 0) g[x].push_back({y, z});\n\t\telse{\n\t\t\tg[x].push_back({y, z});\n\t\t\tg[y].push_back({x, z});\n\t\t}\n\t}\n\tmemset(dis, 63, sizeof(dis));\n\tmemset(vis, 0, sizeof(vis));\n\tmemset(cnt, 0, sizeof(cnt));\n\tdis[s] = 0;\n\tqueue<int> q;\n\tq.push(s);\n\tvis[s] = 1;\n\twhile(q.size()){\n\t\tint x = q.front();\n\t\tq.pop();\n\t\tvis[x] = 0;\n\t\tfor(auto i: g[x]){\n\t\t\tint v = i.v, w = i.w;\n\t\t\tif(dis[v] > dis[x] + w){\n\t\t\t\tdis[v] = dis[x] + w;\n\t\t\t\tcnt[v] = cnt[x] + 1;//记录距离起点有几条边，超过n-1则有环 \n\t\t\t\tif(cnt[v] >= n) {\n\t\t\t\t\tcout << \"YES\" << endl;\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tif(!vis[v]){\n\t\t\t\t\tvis[v] = 1;\n\t\t\t\t\tq.push(v);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tcout << \"NO\" << endl;\n}\n\t\nsigned main()\n{\n\tcin >> T;\n\twhile(T--) {\n\t\thanshu();\n\t}\n\treturn 0;\n}"
 ---
 
-只检查从 1 可达的负环。非负边双向加入，负边单向加入。记录当前路径边数，达到 n 就存在负环。最坏 O(nm)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=2010,inf=1LL<<60;
-int T,n,m,dis[N],cnt[N];
-bool vis[N];
-struct edge{
-    int v,w;
-};
-vector<edge> g[N];
-
-bool spfa(){
-    queue<int> q;
-    for(int i=1;i<=n;i++) dis[i]=inf,cnt[i]=vis[i]=0;
-    q.push(1);
-    dis[1]=0,vis[1]=1;
-    while(q.size()){
-        int u=q.front();
-        q.pop();
-        vis[u]=0;
-        for(auto [v,w]:g[u]){
-            if(dis[v]<=dis[u]+w) continue;
-            dis[v]=dis[u]+w;
-            cnt[v]=cnt[u]+1;
-            if(cnt[v]>=n) return 1;
-            if(!vis[v]) q.push(v),vis[v]=1;
-        }
-    }
-    return 0;
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>T;
-    while(T--){
-        cin>>n>>m;
-        for(int i=1;i<=n;i++) g[i].clear();
-        for(int i=1;i<=m;i++){
-            int u,v,w;
-            cin>>u>>v>>w;
-            g[u].push_back({v,w});
-            if(w>=0) g[v].push_back({u,w});
-        }
-        if(spfa()) cout<<"YES\n";
-        else cout<<"NO\n";
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -85,5 +39,3 @@ signed main(){
 YES
 NO
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

@@ -2,40 +2,21 @@
 title: "快速幂"
 topic: "算法模板"
 layout: "post"
-tags: ["数论", "C++"]
-summary: "每次把指数右移一位，按二进制位累乘。时间 O(log b)，模数为 1 时答案为 0。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数学与博弈", "C++"]
+summary: "快速幂按指数二进制位累乘，底数每轮平方取模。"
+date: "2026-12-13"
 problem: "P1226"
 source: "https://www.luogu.com.cn/problem/P1226"
+record_id: "291597887"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nint a,b,p;\nint ksm(int a,int b,int p){\n    int ans=1;\n    while(b){\n        if(b&1) ans=a*ans%p;\n        a=a*a%p;\n        b/=2;\n    }\n    return ans;\n}\n\n\nsigned main(){\n    cin>>a>>b>>p;\n    cout<<a<<\"^\"<<b<<\" mod \"<<p<<\"=\";\n    cout<<ksm(a,b,p)<<endl;\n    return 0;\n}"
 ---
 
-每次把指数右移一位，按二进制位累乘。时间 O(log b)，模数为 1 时答案为 0。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-int a,b,p;
-
-int ksm(int x,int y){
-    int ans=1%p;
-    while(y){
-        if(y&1) ans=ans*x%p;
-        x=x*x%p;
-        y>>=1;
-    }
-    return ans;
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>a>>b>>p;
-    cout<<a<<"^"<<b<<" mod "<<p<<"="<<ksm(a,b)<<'\n';
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -51,5 +32,3 @@ signed main(){
 ```text
 2^10 mod 9=7
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

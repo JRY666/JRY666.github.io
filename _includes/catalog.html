@@ -5,7 +5,10 @@
 <div class="frost tools">
 <div class="views"><a href="/#posts">全部文章</a><a href="/solutions/">题解专栏</a><a href="/archives/">时间归档</a><a href="/templates/">算法模板库</a></div>
 {% if page.view == 'templates' %}
-<p>36 份 C++17 新编模板，未经洛谷评测。<a class="chip" href="/templates/JRY-CPP17.zip" download>下载源码和 VS Code 片段 ↓</a></p>
+<p>Jiaorenyu 的 40 份洛谷 AC 提交，按 6 类算法整理。查看评测记录可能需要登录洛谷。</p>
+<div class="labels"><a class="chip" href="/templates/?tag=洛谷%20AC">只看洛谷 AC</a>
+<a class="chip" href="/templates/Jiaorenyu-AC.zip" download>下载 40 份源码、离线网页和 VS Code 片段 ↓</a>
+<a href="/templates/JRY-CPP17.zip" download>旧版参考模板包 ↓</a></div>
 {% endif %}
 <input type="search" id="query" aria-label="搜索全文" placeholder="搜索题号、标题、算法或正文…">
 <div id="filters" aria-label="筛选标签"></div><small id="count" role="status"></small>
@@ -14,7 +17,9 @@
 {% assign entries = site.posts %}
 {% if page.view == 'templates' %}
   {% assign library = site.pages | where: "topic", "算法模板" | sort: "url" %}
-  {% assign entries = library | concat: site.posts %}
+  {% assign ac = library | where_exp: "item", "item.record_id" %}
+  {% assign other = library | where_exp: "item", "item.record_id == nil" %}
+  {% assign entries = ac | concat: other | concat: site.posts %}
 {% endif %}
 {% for p in entries %}
 <div class="entry frost" data-topic="{{ p.topic | escape }}" data-month="{{ p.date | date: '%Y-%m' }}" data-id="{{ p.problem | escape }}">
@@ -22,8 +27,9 @@
 <a class="post-title" href="{{ p.url | relative_url }}">{{ p.title | escape }}</a>
 <p class="desc">{{ p.summary | default: p.excerpt | strip_html | truncate: 100 | escape }}</p>
 <div class="labels">{% for tag in p.tags %}<button type="button">{{ tag | escape }}</button>{% endfor %}
-{% assign scheme = p.source | slice: 0, 8 %}{% if scheme == "https://" %}<a href="{{ p.source | escape }}" target="_blank" rel="noopener noreferrer">原题 ↗</a>{% endif %}</div>
-<span class="body-text" hidden>{{ p.content | strip_html | escape }}</span></div>
+{% assign scheme = p.source | slice: 0, 8 %}{% if scheme == "https://" %}<a href="{{ p.source | escape }}" target="_blank" rel="noopener noreferrer">原题 ↗</a>{% endif %}
+{% if p.record_id %}<a href="https://www.luogu.com.cn/record/{{ p.record_id | escape }}" target="_blank" rel="noopener noreferrer">提交 #{{ p.record_id | escape }} ↗</a>{% endif %}</div>
+<span class="body-text" hidden>{% if p.ac_code %}{{ p.ac_code | escape }}{% else %}{{ p.content | strip_html | escape }}{% endif %}</span></div>
 {% endfor %}
 </div></div>
 <aside class="frost profile" id="profile"><div class="passport"></div><img src="/plane.svg" width="60" alt=""><strong>JRY666</strong><small>KIVOTOS　/　OI NOTES</small>

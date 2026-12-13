@@ -1,57 +1,22 @@
 ---
-title: "单源最短路 · 弱化版"
+title: "单源最短路径（弱化版）"
 topic: "算法模板"
 layout: "post"
-tags: ["图论", "C++"]
-summary: "边权非负。有向图中无法到达的点按题意输出 2147483647。堆优化 Dijkstra，时间 O((n+m) log(m+1))。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "图论与树", "C++"]
+summary: "SPFA 用队列维护待松弛的点，vis 标记是否已在队内。不可达点按题意输出 INT_MAX。"
+date: "2026-12-13"
 problem: "P3371"
 source: "https://www.luogu.com.cn/problem/P3371"
+record_id: "197159202"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N = 1e4 + 10;\nint k, n, m, s, l = 0, ans = 0, cnt = 0; \nint dis[N];\nbool vis[N];\nstruct Node{\n\tint v, w;\n};\nvector<Node> g[N];\n\t\nsigned main()\n{\n\tcin >> n >> m >> s;\n\tfor(int i = 1; i <= m; i++){\n\t\tint x, y, z; \n\t\tcin >> x >> y >> z;\n\t\tg[x].push_back({y, z});\n\t}\n\tmemset(dis, 63, sizeof(dis));\n\tdis[s] = 0;\n\tqueue<int> q;\n\tq.push(s);\n\tvis[s] = 1;\n\twhile(q.size()){\n\t\tint x = q.front();\n\t\tq.pop();\n\t\tvis[x] = 0;\n\t\tfor(auto i: g[x]){\n\t\t\tint v = i.v, w = i.w;\n\t\t\tif(dis[v] > dis[x] + w){\n\t\t\t\tdis[v] = dis[x] + w;\n\t\t\t\tif(!vis[v]){\n\t\t\t\t\tvis[v] = 1;\n\t\t\t\t\tq.push(v);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tfor(int i = 1; i <= n; i++){\n\t\tif(dis[i] >= 1e18) cout << INT_MAX << \" \";\n\t\telse cout << dis[i] << \" \";\n\t}\n\t\n\treturn 0;\n}"
 ---
 
-边权非负。有向图中无法到达的点按题意输出 2147483647。堆优化 Dijkstra，时间 O((n+m) log(m+1))。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e5+10,inf=1LL<<60;
-int n,m,s,dis[N];
-vector<pair<int,int>> g[N];
-
-void dijkstra(int s){
-    priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>> q;
-    fill(dis+1,dis+n+1,inf);
-    dis[s]=0;
-    q.push({0,s});
-    while(!q.empty()){
-        auto [d,u]=q.top();
-        q.pop();
-        if(d!=dis[u]) continue;
-        for(auto [v,w]:g[u]){
-            if(dis[v]>d+w){
-                dis[v]=d+w;
-                q.push({dis[v],v});
-            }
-        }
-    }
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m>>s;
-    for(int i=1;i<=m;i++){
-        int u,v,w;
-        cin>>u>>v>>w;
-        g[u].push_back({v,w});
-    }
-    dijkstra(s);
-    for(int i=1;i<=n;i++) cout<<(dis[i]==inf?2147483647:dis[i])<<" ";
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -68,5 +33,3 @@ signed main(){
 ```text
 0 6 2147483647
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

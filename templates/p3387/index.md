@@ -1,74 +1,22 @@
 ---
-title: "Tarjan 缩点"
+title: "缩点 / 强连通分量"
 topic: "算法模板"
 layout: "post"
-tags: ["图论", "C++"]
-summary: "强连通分量内的非负点权合并。Tarjan 按逆拓扑序弹出分量，按编号从大到小转移最长路。时间 O(n+m)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "图论与树", "C++"]
+summary: "Tarjan 求强连通分量，缩点后去除重复边，用记忆化 DFS 求最大路径点权和。"
+date: "2026-12-13"
 problem: "P3387"
 source: "https://www.luogu.com.cn/problem/P3387"
+record_id: "304272713"
+ac_code: "\n#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N=1e4+10;\nint n,m,k;\nint a[N];\nvector<int> g[N],ng[N];\nint dfn[N],in[N],low[N],st[N],id[N],sz[N];\nint val[N],dp[N],vis[N];\nint cur=0,cur2=0,top=0;\n\nvoid tj(int x){\n\tdfn[x]=low[x]=++cur;\n\tst[++top]=x;\n\tin[x]=1;\n\tfor(auto v:g[x]){\n\t\tif(!dfn[v]){\n\t\t\ttj(v);\n\t\t\tlow[x]=min(low[x],low[v]);\n\t\t}\n\t\telse if(in[v]) low[x]=min(low[x],dfn[v]);\n\t}\n\tif(dfn[x]==low[x]){\n\t\t++cur2;\n\t\twhile(1){\n\t\t\tint y=st[top--];\n\t\t\tid[y]=cur2;\n\t\t\tval[cur2]+=a[y];\n\t\t\tsz[cur2]++;\n\t\t\tin[y]=0;\n\t\t\tif(y==x) break;\n\t\t}\n\t}\n}\n\nint dfs(int x){\n\tif(vis[x]) return dp[x];\n\tvis[x]=1;\n\tdp[x]=val[x];\n\tfor(auto v:ng[x])\n\t\tdp[x]=max(dp[x],val[x]+dfs(v));\n\treturn dp[x];\n}\n\nsigned main(){\n\tios::sync_with_stdio(0);\n\tcin.tie(0),cout.tie(0);\n\tcin>>n>>m;\n\tfor(int i=1;i<=n;i++) cin>>a[i];\n\tfor(int i=1;i<=m;i++){\n\t\tint u,v;\n\t\tcin>>u>>v;\n\t\tg[u].push_back(v);\n\t}\n\tfor(int i=1;i<=n;i++)\n\t\tif(!dfn[i]) tj(i);\n\tfor(int u=1;u<=n;u++){\n\t\tfor(auto v:g[u]){\n\t\t\tif(id[u]!=id[v])\n\t\t\t\tng[id[u]].push_back(id[v]);\n\t\t}\n\t}\n\tfor(int i=1;i<=cur2;i++){\n\t\tsort(ng[i].begin(),ng[i].end());\n\t\tng[i].erase(unique(ng[i].begin(),ng[i].end()),ng[i].end());\n\t}\n\tint ans=0;\n\tfor(int i=1;i<=cur2;i++) ans=max(ans,dfs(i));\n\tcout<<ans<<endl;\n\treturn 0;\n}\n"
 ---
 
-强连通分量内的非负点权合并。Tarjan 按逆拓扑序弹出分量，按编号从大到小转移最长路。时间 O(n+m)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e4+10;
-int n,m,a[N],dfn[N],low[N],id[N],s[N],top,tot,cnt;
-int sum[N],f[N],ans;
-bool vis[N];
-vector<int> g[N],e[N];
-
-void tarjan(int u){
-    dfn[u]=low[u]=++tot;
-    s[++top]=u,vis[u]=1;
-    for(int v:g[u]){
-        if(!dfn[v]){
-            tarjan(v);
-            low[u]=min(low[u],low[v]);
-        }
-        else if(vis[v]) low[u]=min(low[u],dfn[v]);
-    }
-    if(low[u]!=dfn[u]) return;
-    cnt++;
-    while(1){
-        int x=s[top--];
-        vis[x]=0,id[x]=cnt;
-        sum[cnt]+=a[x];
-        if(x==u) break;
-    }
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>m;
-    for(int i=1;i<=n;i++) cin>>a[i];
-    for(int i=1;i<=m;i++){
-        int u,v;
-        cin>>u>>v;
-        g[u].push_back(v);
-    }
-    for(int i=1;i<=n;i++){
-        if(!dfn[i]) tarjan(i);
-    }
-    for(int i=1;i<=n;i++){
-        for(int v:g[i]){
-            if(id[i]!=id[v]) e[id[i]].push_back(id[v]);
-        }
-    }
-    for(int i=cnt;i>=1;i--){
-        f[i]+=sum[i];
-        ans=max(ans,f[i]);
-        for(int v:e[i]) f[v]=max(f[v],f[i]);
-    }
-    cout<<ans<<'\n';
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -89,5 +37,3 @@ signed main(){
 ```text
 10
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

@@ -1,43 +1,22 @@
 ---
-title: "Manacher 最长回文子串"
+title: "Manacher"
 topic: "算法模板"
 layout: "post"
-tags: ["字符串", "C++"]
-summary: "在字符间插入分隔符，统一处理奇偶长度。利用最右回文区间的对称点初始化半径。时间和空间均为 O(n)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "字符串", "C++"]
+summary: "Manacher 插入分隔符统一奇偶回文，利用最右回文区间内的对称位置初始化半径。"
+date: "2026-12-13"
 problem: "P3805"
 source: "https://www.luogu.com.cn/problem/P3805"
+record_id: "307105406"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\nint p[22000010],ans=0;\nint main(){\n    string a;\n    cin>>a;\n    string s=\" *\";\n    for(auto i:a){\n        s+=i;\n        s+=\"*\";\n    }\n    int sz=s.size()-1;\n    for(int i=1;i<=sz;i++) p[i]=1;\n    int r=0,mid=0;\n    for(int i=2;i<=sz;i++){\n        if(i<=r) p[i]=min(p[mid*2-i],r-i+1);\n        while(s[i-p[i]]==s[i+p[i]]){\n            ++p[i];\n        }\n        if(i+p[i]-1>r) r=i+p[i]-1,mid=i;\n        ans=max(ans,p[i]);\n    }\n    cout<<ans-1;\n    return 0;\n}"
 ---
 
-在字符间插入分隔符，统一处理奇偶长度。利用最右回文区间的对称点初始化半径。时间和空间均为 O(n)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-string s,t;
-int ans;
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>s;
-    t.reserve(s.size()*2+3);
-    t="$#";
-    for(char c:s) t+=c,t+='#';
-    t+='!';
-    vector<int32_t> p(t.size());
-    for(int i=1,l=0,r=0;i+1<(int)t.size();i++){
-        if(i<r) p[i]=min(r-i,(int)p[2*l-i]);
-        while(t[i-p[i]-1]==t[i+p[i]+1]) p[i]++;
-        if(i+p[i]>r) l=i,r=i+p[i];
-        ans=max(ans,(int)p[i]);
-    }
-    cout<<ans<<'\n';
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -53,5 +32,3 @@ abacabba
 ```text
 5
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

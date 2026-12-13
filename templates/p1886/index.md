@@ -1,44 +1,22 @@
 ---
-title: "单调队列 · 滑动窗口"
+title: "单调队列 / 滑动窗口"
 topic: "算法模板"
 layout: "post"
-tags: ["基础算法", "C++"]
-summary: "队列里存下标。先丢掉过期位置，再从队尾删除不可能成为最优值的位置。两趟扫描共 O(n)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数据结构", "C++"]
+summary: "用两个单调队列维护窗口内的最小值和最大值，队列里存下标以便移除过期元素。"
+date: "2026-12-13"
 problem: "P1886"
 source: "https://www.luogu.com.cn/problem/P1886"
+record_id: "228801035"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\nconst int N = 1e6+10;\nint a[N], dq[N];\nint n, m, k, il=1, ir=1;\nvoid ddl_max(){\n    il=1, ir=0;\n    for(int i=1;i<=n;i++){\n        while(il<=ir&&i-dq[il]>=k)il++;\n        while(il<=ir&&a[dq[ir]]>=a[i])ir--;\n        dq[++ir]=i;\n        if(i>=k)cout<<a[dq[il]]<<\" \";\n    }\n    cout << endl;\n}\nvoid ddl_min(){\n    il=1, ir=0;\n    for(int i=1;i<=n;i++){\n        while(il<=ir&&i-dq[il]>=k)il++;\n        while(il<=ir&&a[dq[ir]]<=a[i])ir--;\n        dq[++ir]=i;\n        if(i>=k)cout<<a[dq[il]]<<\" \";\n    }\n    cout << endl;\n}\n\n\nsigned main(){\n    cin >> n >> k;\n    for(int i=1;i<=n;i++)cin>>a[i];\n    ddl_max();\n    ddl_min();\n    return 0;\n}"
 ---
 
-队列里存下标。先丢掉过期位置，再从队尾删除不可能成为最优值的位置。两趟扫描共 O(n)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e6+10;
-int n,k,a[N],q[N];
-
-void solve(bool flag){
-    int l=1,r=0;
-    for(int i=1;i<=n;i++){
-        while(l<=r&&q[l]<=i-k) l++;
-        while(l<=r&&(flag?a[q[r]]<=a[i]:a[q[r]]>=a[i])) r--;
-        q[++r]=i;
-        if(i>=k) cout<<a[q[l]]<<" ";
-    }
-    cout<<'\n';
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>k;
-    for(int i=1;i<=n;i++) cin>>a[i];
-    solve(0),solve(1);
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -56,5 +34,3 @@ signed main(){
 1 -4 -4
 2 2 3
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

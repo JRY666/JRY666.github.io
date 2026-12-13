@@ -1,96 +1,22 @@
 ---
-title: "线段树 · 区间乘加"
+title: "线段树 2"
 topic: "算法模板"
 layout: "post"
-tags: ["数据结构", "C++"]
-summary: "懒标记表示先乘再加。新乘数要同时乘到旧乘法标记和旧加法标记上。建树 O(n)，单次操作 O(log n)。"
-date: "2026-12-12"
+tags: ["洛谷 AC", "数据结构", "C++"]
+summary: "线段树同时维护乘法和加法标记。新乘数也要乘到已有加法标记上。"
+date: "2026-12-13"
 problem: "P3373"
 source: "https://www.luogu.com.cn/problem/P3373"
+record_id: "306483783"
+ac_code: "#include<bits/stdc++.h>\nusing namespace std;\n#define int long long\n#define ls (u<<1)\n#define rs (u<<1|1)\n#define mid ((l+r)>>1)\nconst int N=1e5+10;\nint n,m,Q;\nint a[N];\nstruct Node{\n    int l,r,x;\n    int la,lm;\n} tr[N*8];\n\nvoid pd(int u,int l,int r){\n    int add=tr[u].la,mul=tr[u].lm;\n    tr[ls].x=tr[ls].x*mul+add*(mid-l+1);\n    tr[ls].x%=m;\n    tr[ls].la=(tr[ls].la*mul+add)%m;\n    tr[ls].lm=tr[ls].lm*mul%m;\n    tr[rs].x=tr[rs].x*mul+add*(r-mid);\n    tr[rs].x%=m;\n    tr[rs].la=(tr[rs].la*mul+add)%m;\n    tr[rs].lm=tr[rs].lm*mul%m;\n    tr[u].la=0,tr[u].lm=1;\n}\n\nvoid build(int u,int l,int r){\n    tr[u].lm=1;\n    if(l==r){\n        tr[u].x=a[l];\n        return ;\n    }\n    build(ls,l,mid);\n    build(rs,mid+1,r);\n    tr[u].x=(tr[ls].x+tr[rs].x)%m;\n}\n\nvoid add(int u,int l,int r,int al,int ar,int x){\n    if(al<=l&&r<=ar){\n        tr[u].x+=x*(r-l+1);\n        tr[u].la+=x;\n        return ;\n    }\n    pd(u,l,r);\n    if(al<=mid) add(ls,l,mid,al,ar,x);\n    if(ar>mid) add(rs,mid+1,r,al,ar,x);\n    tr[u].x=(tr[ls].x+tr[rs].x)%m;\n}\nvoid mul(int u,int l,int r,int al,int ar,int x){\n    if(al<=l&&r<=ar){\n        tr[u].x*=x;\n        tr[u].x%=m;\n        tr[u].la=tr[u].la*x%m;\n        tr[u].lm=tr[u].lm*x%m;\n        return ;\n    }\n    pd(u,l,r);\n    if(al<=mid) mul(ls,l,mid,al,ar,x);\n    if(ar>mid) mul(rs,mid+1,r,al,ar,x);\n    tr[u].x=(tr[ls].x+tr[rs].x)%m;\n}\n\nint query(int u,int l,int r,int al,int ar){\n    if(al<=l&&r<=ar){\n        return tr[u].x;\n    }\n    pd(u,l,r);\n    int res=0;\n    if(al<=mid) res+=query(ls,l,mid,al,ar);\n    if(ar>mid) res+=query(rs,mid+1,r,al,ar);\n    return res%m;\n}\n\nsigned main(){\n    cin>>n>>Q>>m;\n    for(int i=1;i<=n;i++){\n        cin>>a[i];\n    }\n    build(1,1,n);\n    for(int i=1,op,l,r,k;i<=Q;i++){\n        cin>>op>>l>>r;\n        if(op==1){\n            cin>>k;\n            mul(1,1,n,l,r,k);\n        }\n        else if(op==2){\n            cin>>k;\n            add(1,1,n,l,r,k);\n        }\n        else{\n            cout<<query(1,1,n,l,r)<<endl;\n        }\n    }\n    \n    return 0;\n}"
 ---
 
-懒标记表示先乘再加。新乘数要同时乘到旧乘法标记和旧加法标记上。建树 O(n)，单次操作 O(log n)。
+{{ page.summary }}
 
-## C++17 参考实现
+## 洛谷 AC 源码
 
 ```cpp
-#include<bits/stdc++.h>
-using namespace std;
-#define int long long
-const int N=1e5+10;
-int n,q,mod;
-struct node{
-    int sum,mul,add;
-}t[N<<2];
-
-void pushup(int p){
-    t[p].sum=(t[p<<1].sum+t[p<<1|1].sum)%mod;
-}
-
-void build(int p,int l,int r){
-    t[p].mul=1;
-    if(l==r){
-        cin>>t[p].sum;
-        t[p].sum%=mod;
-        return;
-    }
-    int mid=(l+r)>>1;
-    build(p<<1,l,mid);
-    build(p<<1|1,mid+1,r);
-    pushup(p);
-}
-
-void calc(int p,int len,int a,int b){
-    t[p].sum=(t[p].sum*a+len*b)%mod;
-    t[p].mul=t[p].mul*a%mod;
-    t[p].add=(t[p].add*a+b)%mod;
-}
-
-void pushdown(int p,int l,int r){
-    int mid=(l+r)>>1;
-    calc(p<<1,mid-l+1,t[p].mul,t[p].add);
-    calc(p<<1|1,r-mid,t[p].mul,t[p].add);
-    t[p].mul=1,t[p].add=0;
-}
-
-void update(int p,int l,int r,int x,int y,int a,int b){
-    if(x<=l&&r<=y){
-        calc(p,r-l+1,a,b);
-        return;
-    }
-    pushdown(p,l,r);
-    int mid=(l+r)>>1;
-    if(x<=mid) update(p<<1,l,mid,x,y,a,b);
-    if(y>mid) update(p<<1|1,mid+1,r,x,y,a,b);
-    pushup(p);
-}
-
-int query(int p,int l,int r,int x,int y){
-    if(x<=l&&r<=y) return t[p].sum;
-    pushdown(p,l,r);
-    int mid=(l+r)>>1,ans=0;
-    if(x<=mid) ans+=query(p<<1,l,mid,x,y);
-    if(y>mid) ans+=query(p<<1|1,mid+1,r,x,y);
-    return ans%mod;
-}
-
-signed main(){
-    ios::sync_with_stdio(0);
-    cin.tie(0),cout.tie(0);
-    cin>>n>>q>>mod;
-    build(1,1,n);
-    while(q--){
-        int op,x,y,k;
-        cin>>op>>x>>y;
-        if(op==3) cout<<query(1,1,n,x,y)<<'\n';
-        else{
-            cin>>k;
-            if(op==1) update(1,1,n,x,y,k%mod,0);
-            else update(1,1,n,x,y,1,k%mod);
-        }
-    }
-    return 0;
-}
+{{ page.ac_code }}
 ```
 
 ## 本地测试
@@ -112,5 +38,3 @@ signed main(){
 21
 27
 ```
-
-本页代码为新编模板，已在本地编译，未经洛谷评测。

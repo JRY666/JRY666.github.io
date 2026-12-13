@@ -161,7 +161,9 @@
 
   for (const code of root.querySelectorAll('pre > code')) {
     const pre = code.parentNode;
-    const source = code.textContent;
+    // Preserve the submission's tabs and final newline when Markdown normalizes them.
+    const source = code === root.querySelector('pre > code') && root.hasAttribute('data-original-code')
+      ? root.dataset.originalCode : code.textContent;
     const lang = (code.closest('[class*="language-"]')?.className.match(/language-([\w+#-]+)/)?.[1] || 'text').toLowerCase();
     const name = ['cpp','c++','cxx','cc'].includes(lang) ? 'C++' : lang.toUpperCase();
     const box = make('section','listing','');
